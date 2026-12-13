@@ -2,108 +2,108 @@
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 
-type ProductItem = {
+type StoreProduct = {
   id: string;
   name: string;
   price: number;
-  compareAtPrice?: number;
+  oldPrice?: number;
   category: string;
-  badge: string;
+  tag: string;
   image: string;
   colors: string[];
   description: string;
 };
 
-type BrandConfig = {
-  storeName: string;
-  logoUrl: string;
-  tagline: string;
+type BrandInfo = {
+  name: string;
+  logo: string;
+  subtitle: string;
 };
 
-type DeliveryConfig = {
-  homeFee: number;
-  pickupFee: number;
-  wilayaRates: Record<string, number>;
+type ShippingInfo = {
+  homePrice: number;
+  officePrice: number;
+  regions: Record<string, number>;
 };
 
-type TrackingConfig = {
-  fbPixel: string;
+type PixelsInfo = {
+  fbId: string;
   fbToken: string;
-  ttPixel: string;
+  ttId: string;
   ttToken: string;
 };
 
-type OrderItem = {
+type CustomerOrder = {
   id: string;
-  createdAt: string;
-  productName: string;
+  date: string;
+  product: string;
   color: string;
-  quantity: number;
-  deliveryType: "home" | "pickup";
-  wilaya: string;
+  qty: number;
+  shippingMethod: "home" | "office";
+  region: string;
   total: number;
-  customerName: string;
-  customerPhone: string;
-  customerAddress: string;
+  customer: string;
+  phone: string;
+  address: string;
 };
 
-const KEYS = {
-  brand: "single_page_store_brand_v1",
-  products: "single_page_store_products_v1",
-  delivery: "single_page_store_delivery_v1",
-  tracking: "single_page_store_tracking_v1",
-  orders: "single_page_store_orders_v1",
+const STORAGE = {
+  brand: "ready_store_brand_v1",
+  products: "ready_store_products_v1",
+  shipping: "ready_store_shipping_v1",
+  pixels: "ready_store_pixels_v1",
+  orders: "ready_store_orders_v1",
 } as const;
 
-const INITIAL_PRODUCTS: ProductItem[] = [
+const STARTER_PRODUCTS: StoreProduct[] = [
   {
-    id: "prod-1",
-    name: "حذاء الجري الرياضي إير برو",
+    id: "item-1",
+    name: "حذاء رياضي خفيف إير ماكس",
     price: 7800,
-    compareAtPrice: 9900,
+    oldPrice: 9800,
     category: "أحذية",
-    badge: "الأكثر مبيعاً",
+    tag: "الأكثر طلباً",
     image:
       "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=900&q=80",
     colors: ["#111827", "#2563EB", "#E11D48"],
-    description: "حذاء مريح وخفيف للاستخدام اليومي والرياضة مع نعل مرن وتهوية ممتازة.",
+    description: "تصميم مريح وخفيف للمشي والتمارين اليومية مع نعل مرن وتهوية ممتازة.",
   },
   {
-    id: "prod-2",
-    name: "ساعة ذكية كرونوس X",
+    id: "item-2",
+    name: "ساعة ذكية برو الترا",
     price: 6400,
-    compareAtPrice: 8200,
+    oldPrice: 8200,
     category: "إلكترونيات",
-    badge: "خصم",
+    tag: "عرض خاص",
     image:
       "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=900&q=80",
     colors: ["#0F172A", "#D97706", "#10B981"],
-    description: "شاشة واضحة وتصميم عملي يناسب الإطلالة اليومية والعمل.",
+    description: "شاشة واضحة وتصميم أنيق يناسب الاستخدام اليومي والعمل.",
   },
   {
-    id: "prod-3",
-    name: "سماعات لاسلكية استوديو ماكس",
+    id: "item-3",
+    name: "سماعة رأس لاسلكية استوديو",
     price: 5900,
-    compareAtPrice: 7400,
+    oldPrice: 7400,
     category: "إكسسوارات",
-    badge: "جديد",
+    tag: "جديد",
     image:
       "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=900&q=80",
     colors: ["#1E293B", "#EC4899", "#0EA5E9"],
-    description: "صوت نقي ووسائد مريحة للاستماع الطويل دون إجهاد.",
+    description: "صوت نقي ووسائد مريحة للاستماع لساعات دون إزعاج.",
   },
 ];
 
-const INITIAL_BRAND: BrandConfig = {
-  storeName: "متجري",
-  logoUrl: "",
-  tagline: "منتجات مختارة مع التوصيل والدفع عند الاستلام.",
+const DEFAULT_BRAND: BrandInfo = {
+  name: "متجر القمة",
+  logo: "",
+  subtitle: "تشكيلة مختارة بعناية مع التوصيل والدفع عند الاستلام.",
 };
 
-const INITIAL_DELIVERY: DeliveryConfig = {
-  homeFee: 800,
-  pickupFee: 450,
-  wilayaRates: {
+const DEFAULT_SHIPPING: ShippingInfo = {
+  homePrice: 800,
+  officePrice: 450,
+  regions: {
     "16 - الجزائر": 500,
     "31 - وهران": 700,
     "25 - قسنطينة": 750,
@@ -111,90 +111,89 @@ const INITIAL_DELIVERY: DeliveryConfig = {
   },
 };
 
-const INITIAL_TRACKING: TrackingConfig = {
-  fbPixel: "",
+const DEFAULT_PIXELS: PixelsInfo = {
+  fbId: "",
   fbToken: "",
-  ttPixel: "",
+  ttId: "",
   ttToken: "",
 };
 
-function readStorage<T>(key: string, fallback: T): T {
+function loadSaved<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
     const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
+    return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
   }
 }
 
-function writeStorage<T>(key: string, value: T): void {
+function saveData<T>(key: string, value: T): void {
   if (typeof window === "undefined") return;
   try {
     window.localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // تجاهل
+    // تجاهل أخطاء التخزين
   }
 }
 
-export default function SinglePageStore() {
-  const [brand, setBrand] = useState<BrandConfig>(INITIAL_BRAND);
-  const [products, setProducts] = useState<ProductItem[]>(INITIAL_PRODUCTS);
-  const [delivery, setDelivery] = useState<DeliveryConfig>(INITIAL_DELIVERY);
-  const [tracking, setTracking] = useState<TrackingConfig>(INITIAL_TRACKING);
-  const [orders, setOrders] = useState<OrderItem[]>([]);
+export default function ReadyStorePage() {
+  const [brand, setBrand] = useState<BrandInfo>(DEFAULT_BRAND);
+  const [products, setProducts] = useState<StoreProduct[]>(STARTER_PRODUCTS);
+  const [shipping, setShipping] = useState<ShippingInfo>(DEFAULT_SHIPPING);
+  const [pixels, setPixels] = useState<PixelsInfo>(DEFAULT_PIXELS);
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
 
-  const [viewMode, setViewMode] = useState<"store" | "admin">("store");
-  const [selectedCategory, setSelectedCategory] = useState<string>("الكل");
-  const [searchText, setSearchText] = useState<string>("");
-  const [selectedColors, setSelectedColors] = useState<Record<string, string>>({});
+  const [tab, setTab] = useState<"shop" | "admin">("shop");
+  const [activeCategory, setActiveCategory] = useState<string>("الكل");
+  const [search, setSearch] = useState<string>("");
+  const [pickedColors, setPickedColors] = useState<Record<string, string>>({});
 
-  const [activeProductId, setActiveProductId] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [qty, setQty] = useState<number>(1);
-  const [deliveryType, setDeliveryType] = useState<"home" | "pickup">("home");
-  const [wilaya, setWilaya] = useState<string>("16 - الجزائر");
-  const [custName, setCustName] = useState<string>("");
-  const [custPhone, setCustPhone] = useState<string>("");
-  const [custAddress, setCustAddress] = useState<string>("");
-  const [copiedLink, setCopiedLink] = useState<boolean>(false);
+  const [shippingMethod, setShippingMethod] = useState<"home" | "office">("home");
+  const [region, setRegion] = useState<string>("16 - الجزائر");
+  const [fullName, setFullName] = useState<string>("");
+  const [phone, setPhone] = useState<string>("");
+  const [address, setAddress] = useState<string>("");
+  const [copied, setCopied] = useState<boolean>(false);
 
-  // حقول إضافة منتج سريع
-  const [pName, setPName] = useState<string>("");
-  const [pPrice, setPPrice] = useState<string>("");
-  const [pCompare, setPCompare] = useState<string>("");
-  const [pCat, setPCat] = useState<string>("إلكترونيات");
-  const [pImage, setPImage] = useState<string>("");
-  const [pDesc, setPDesc] = useState<string>("");
+  // نموذج إضافة منتج
+  const [title, setTitle] = useState<string>("");
+  const [price, setPrice] = useState<string>("");
+  const [oldPrice, setOldPrice] = useState<string>("");
+  const [category, setCategory] = useState<string>("إلكترونيات");
+  const [image, setImage] = useState<string>("");
+  const [desc, setDesc] = useState<string>("");
 
-  // حقول ولاية جديدة
-  const [wName, setWName] = useState<string>("");
-  const [wFee, setWFee] = useState<string>("");
+  // نموذج إضافة منطقة توصيل
+  const [regionName, setRegionName] = useState<string>("");
+  const [regionFee, setRegionFee] = useState<string>("");
 
-  const [notice, setNotice] = useState<string>("");
+  const [toast, setToast] = useState<string>("");
 
   useEffect(() => {
-    setBrand(readStorage(KEYS.brand, INITIAL_BRAND));
-    const savedProducts = readStorage<ProductItem[]>(KEYS.products, INITIAL_PRODUCTS);
-    setProducts(Array.isArray(savedProducts) && savedProducts.length > 0 ? savedProducts : INITIAL_PRODUCTS);
-    setDelivery(readStorage(KEYS.delivery, INITIAL_DELIVERY));
-    setTracking(readStorage(KEYS.tracking, INITIAL_TRACKING));
-    const savedOrders = readStorage<OrderItem[]>(KEYS.orders, []);
+    setBrand(loadSaved(STORAGE.brand, DEFAULT_BRAND));
+    const savedProds = loadSaved<StoreProduct[]>(STORAGE.products, STARTER_PRODUCTS);
+    setProducts(Array.isArray(savedProds) && savedProds.length > 0 ? savedProds : STARTER_PRODUCTS);
+    setShipping(loadSaved(STORAGE.shipping, DEFAULT_SHIPPING));
+    setPixels(loadSaved(STORAGE.pixels, DEFAULT_PIXELS));
+    const savedOrders = loadSaved<CustomerOrder[]>(STORAGE.orders, []);
     setOrders(Array.isArray(savedOrders) ? savedOrders : []);
   }, []);
 
   const categories = useMemo(() => {
-    const set = new Set<string>(["الكل"]);
+    const list = new Set<string>(["الكل"]);
     products.forEach((p) => {
-      if (p.category) set.add(p.category);
+      if (p.category) list.add(p.category);
     });
-    return Array.from(set);
+    return Array.from(list);
   }, [products]);
 
-  const filteredProducts = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
+  const visibleProducts = useMemo(() => {
+    const q = search.trim().toLowerCase();
     return products.filter((p) => {
-      const okCat = selectedCategory === "الكل" || p.category === selectedCategory;
+      const okCat = activeCategory === "الكل" || p.category === activeCategory;
       if (!okCat) return false;
       if (!q) return true;
       return (
@@ -203,154 +202,153 @@ export default function SinglePageStore() {
         p.description.toLowerCase().includes(q)
       );
     });
-  }, [products, selectedCategory, searchText]);
+  }, [products, activeCategory, search]);
 
-  const activeProduct = useMemo(
-    () => products.find((p) => p.id === activeProductId) ?? null,
-    [products, activeProductId]
+  const selectedProduct = useMemo(
+    () => products.find((p) => p.id === selectedId) ?? null,
+    [products, selectedId]
   );
 
-  const shippingCost = useMemo(() => {
-    if (!activeProduct) return 0;
-    if (deliveryType === "pickup") return delivery.pickupFee;
-    return typeof delivery.wilayaRates[wilaya] === "number"
-      ? delivery.wilayaRates[wilaya]
-      : delivery.homeFee;
-  }, [activeProduct, deliveryType, delivery, wilaya]);
+  const deliveryFee = useMemo(() => {
+    if (!selectedProduct) return 0;
+    if (shippingMethod === "office") return shipping.officePrice;
+    return typeof shipping.regions[region] === "number"
+      ? shipping.regions[region]
+      : shipping.homePrice;
+  }, [selectedProduct, shippingMethod, shipping, region]);
 
-  const grandTotal = (activeProduct ? activeProduct.price * qty : 0) + shippingCost;
+  const totalPrice = (selectedProduct ? selectedProduct.price * qty : 0) + deliveryFee;
 
   function handleSaveBrand(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const next: BrandConfig = {
-      storeName: brand.storeName.trim() || "متجري",
-      logoUrl: brand.logoUrl.trim(),
-      tagline: brand.tagline.trim() || INITIAL_BRAND.tagline,
+    const nextBrand: BrandInfo = {
+      name: brand.name.trim() || DEFAULT_BRAND.name,
+      logo: brand.logo.trim(),
+      subtitle: brand.subtitle.trim() || DEFAULT_BRAND.subtitle,
     };
-    setBrand(next);
-    writeStorage(KEYS.brand, next);
-    setNotice("تم حفظ اسم المتجر واللوغو.");
+    setBrand(nextBrand);
+    saveData(STORAGE.brand, nextBrand);
+    setToast("تم حفظ اسم المتجر واللوغو بنجاح.");
   }
 
   function handleAddProduct(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const priceVal = Number(pPrice);
-    if (!pName.trim() || !Number.isFinite(priceVal) || priceVal <= 0) {
-      setNotice("أدخل اسم المنتج وسعراً صحيحاً أكبر من 0.");
+    const numericPrice = Number(price);
+    if (!title.trim() || !Number.isFinite(numericPrice) || numericPrice <= 0) {
+      setToast("أدخل اسم المنتج وسعراً صحيحاً أكبر من 0.");
       return;
     }
 
-    const compareVal = pCompare.trim() ? Number(pCompare) : undefined;
-    const item: ProductItem = {
-      id: `p-${Date.now()}`,
-      name: pName.trim(),
-      price: priceVal,
-      compareAtPrice:
-        compareVal !== undefined && Number.isFinite(compareVal) && compareVal > priceVal
-          ? compareVal
+    const numericOld = oldPrice.trim() ? Number(oldPrice) : undefined;
+    const item: StoreProduct = {
+      id: `prod-${Date.now()}`,
+      name: title.trim(),
+      price: numericPrice,
+      oldPrice:
+        numericOld !== undefined && Number.isFinite(numericOld) && numericOld > numericPrice
+          ? numericOld
           : undefined,
-      category: pCat.trim() || "عام",
-      badge: "جديد",
-      image: pImage.trim(),
+      category: category.trim() || "عام",
+      tag: "جديد",
+      image: image.trim(),
       colors: ["#111827", "#2563EB", "#E11D48"],
-      description: pDesc.trim() || "منتج متوفر للطلب المباشر والدفع عند الاستلام.",
+      description: desc.trim() || "منتج متوفر للطلب المباشر والدفع عند الاستلام.",
     };
 
-    const nextList = [item, ...products];
-    setProducts(nextList);
-    writeStorage(KEYS.products, nextList);
-    setSelectedCategory("الكل");
-    setPName("");
-    setPPrice("");
-    setPCompare("");
-    setPImage("");
-    setPDesc("");
-    setNotice(`تمت إضافة "${item.name}" وظهر مباشرة في الصفحة.`);
+    const next = [item, ...products];
+    setProducts(next);
+    saveData(STORAGE.products, next);
+    setActiveCategory("الكل");
+    setTitle("");
+    setPrice("");
+    setOldPrice("");
+    setImage("");
+    setDesc("");
+    setToast(`تمت إضافة "${item.name}" وظهر مباشرة في المتجر.`);
   }
 
   function handleDeleteProduct(id: string) {
-    const nextList = products.filter((p) => p.id !== id);
-    setProducts(nextList);
-    writeStorage(KEYS.products, nextList);
-    if (activeProductId === id) setActiveProductId(null);
-    setNotice("تم حذف المنتج.");
+    const next = products.filter((p) => p.id !== id);
+    setProducts(next);
+    saveData(STORAGE.products, next);
+    if (selectedId === id) setSelectedId(null);
+    setToast("تم حذف المنتج.");
   }
 
-  function handleAddWilaya() {
-    const cleanName = wName.trim();
-    const cleanFee = Number(wFee);
+  function handleAddRegion() {
+    const cleanName = regionName.trim();
+    const cleanFee = Number(regionFee);
     if (!cleanName || !Number.isFinite(cleanFee) || cleanFee < 0) {
-      setNotice("أدخل اسم الولاية وسعر التوصيل.");
+      setToast("أدخل اسم المنطقة وسعر التوصيل.");
       return;
     }
-    const nextDelivery: DeliveryConfig = {
-      ...delivery,
-      wilayaRates: { ...delivery.wilayaRates, [cleanName]: cleanFee },
+    const nextShipping: ShippingInfo = {
+      ...shipping,
+      regions: { ...shipping.regions, [cleanName]: cleanFee },
     };
-    setDelivery(nextDelivery);
-    writeStorage(KEYS.delivery, nextDelivery);
-    setWName("");
-    setWFee("");
-    setNotice(`تمت إضافة ولاية "${cleanName}".`);
+    setShipping(nextShipping);
+    saveData(STORAGE.shipping, nextShipping);
+    setRegionName("");
+    setRegionFee("");
+    setToast(`تمت إضافة منطقة "${cleanName}".`);
   }
 
-  function handleSaveDelivery(e: FormEvent<HTMLFormElement>) {
+  function handleSaveShipping(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    writeStorage(KEYS.delivery, delivery);
-    setNotice("تم حفظ إعدادات التوصيل.");
+    saveData(STORAGE.shipping, shipping);
+    setToast("تم حفظ إعدادات التوصيل.");
   }
 
-  function handleSaveTracking(e: FormEvent<HTMLFormElement>) {
+  function handleSavePixels(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    writeStorage(KEYS.tracking, tracking);
-    setNotice("تم حفظ بيكسلات وتوكنات فيسبوك وتيك توك.");
+    saveData(STORAGE.pixels, pixels);
+    setToast("تم حفظ بيكسلات وتوكنات الإعلانات.");
   }
 
-  function handleCreateOrder(e: FormEvent<HTMLFormElement>) {
+  function handlePlaceOrder(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!activeProduct) return;
-    if (!custName.trim() || !custPhone.trim()) {
-      setNotice("أدخل الاسم الكامل ورقم الهاتف لتأكيد الطلب.");
+    if (!selectedProduct) return;
+    if (!fullName.trim() || !phone.trim()) {
+      setToast("أدخل الاسم ورقم الهاتف لتأكيد الطلب.");
       return;
     }
 
-    const newOrder: OrderItem = {
+    const order: CustomerOrder = {
       id: `ORD-${Date.now().toString().slice(-6)}`,
-      createdAt: new Date().toLocaleString("ar-DZ"),
-      productName: activeProduct.name,
-      color: selectedColors[activeProduct.id] || activeProduct.colors[0] || "#111827",
-      quantity: qty,
-      deliveryType,
-      wilaya,
-      total: grandTotal,
-      customerName: custName.trim(),
-      customerPhone: custPhone.trim(),
-      customerAddress: custAddress.trim(),
+      date: new Date().toLocaleString("ar-DZ"),
+      product: selectedProduct.name,
+      color: pickedColors[selectedProduct.id] || selectedProduct.colors[0] || "#111827",
+      qty,
+      shippingMethod,
+      region,
+      total: totalPrice,
+      customer: fullName.trim(),
+      phone: phone.trim(),
+      address: address.trim(),
     };
 
-    const nextOrders = [newOrder, ...orders];
+    const nextOrders = [order, ...orders];
     setOrders(nextOrders);
-    writeStorage(KEYS.orders, nextOrders);
-
-    setCustName("");
-    setCustPhone("");
-    setCustAddress("");
+    saveData(STORAGE.orders, nextOrders);
+    setFullName("");
+    setPhone("");
+    setAddress("");
     setQty(1);
-    setNotice(`تم تسجيل طلبك رقم ${newOrder.id} بنجاح — المجموع: ${grandTotal.toLocaleString("ar-DZ")} د.ج.`);
+    setToast(`تم تأكيد طلبك رقم ${order.id} — المجموع: ${totalPrice.toLocaleString("ar-DZ")} د.ج.`);
   }
 
-  async function handleCopyShareLink() {
-    if (!activeProduct) return;
-    const url =
+  async function handleCopyUrl() {
+    if (!selectedProduct) return;
+    const shareUrl =
       typeof window !== "undefined"
-        ? `${window.location.origin}${window.location.pathname}?product=${encodeURIComponent(activeProduct.id)}`
-        : `?product=${encodeURIComponent(activeProduct.id)}`;
+        ? `${window.location.origin}${window.location.pathname}?item=${encodeURIComponent(selectedProduct.id)}`
+        : `?item=${encodeURIComponent(selectedProduct.id)}`;
     try {
-      await navigator.clipboard.writeText(url);
-      setCopiedLink(true);
-      setTimeout(() => setCopiedLink(false), 2000);
+      await navigator.clipboard.writeText(shareUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
     } catch {
-      setCopiedLink(false);
+      setCopied(false);
     }
   }
 
@@ -359,20 +357,20 @@ export default function SinglePageStore() {
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            {brand.logoUrl ? (
+            {brand.logo ? (
               <img
-                src={brand.logoUrl}
-                alt={brand.storeName}
+                src={brand.logo}
+                alt={brand.name}
                 className="h-10 w-10 rounded-xl object-contain border border-slate-200 bg-white p-1"
               />
             ) : (
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#673DE6] font-black text-white">
-                {brand.storeName.slice(0, 1)}
+                {brand.name.slice(0, 1)}
               </span>
             )}
             <div>
-              <p className="font-black text-base sm:text-lg text-slate-900">{brand.storeName}</p>
-              <p className="text-[11px] text-slate-500">{brand.tagline}</p>
+              <p className="font-black text-base sm:text-lg text-slate-900">{brand.name}</p>
+              <p className="text-[11px] text-slate-500">{brand.subtitle}</p>
             </div>
           </div>
 
@@ -380,11 +378,11 @@ export default function SinglePageStore() {
             <button
               type="button"
               onClick={() => {
-                setViewMode("store");
-                setActiveProductId(null);
+                setTab("shop");
+                setSelectedId(null);
               }}
               className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition ${
-                viewMode === "store"
+                tab === "shop"
                   ? "bg-[#673DE6] text-white"
                   : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
@@ -393,9 +391,9 @@ export default function SinglePageStore() {
             </button>
             <button
               type="button"
-              onClick={() => setViewMode("admin")}
+              onClick={() => setTab("admin")}
               className={`rounded-xl px-4 py-2 text-xs sm:text-sm font-black transition ${
-                viewMode === "admin"
+                tab === "admin"
                   ? "bg-slate-900 text-white"
                   : "border border-slate-200 bg-white text-slate-800 hover:bg-slate-50"
               }`}
@@ -407,41 +405,41 @@ export default function SinglePageStore() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 space-y-6">
-        {notice && (
+        {toast && (
           <div className="flex items-center justify-between rounded-2xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs sm:text-sm font-bold text-indigo-950">
-            <span>{notice}</span>
-            <button type="button" onClick={() => setNotice("")} className="text-xs underline">
+            <span>{toast}</span>
+            <button type="button" onClick={() => setToast("")} className="text-xs underline">
               إغلاق
             </button>
           </div>
         )}
 
-        {viewMode === "store" && activeProduct && (
+        {tab === "shop" && selectedProduct && (
           <div className="rounded-3xl border border-slate-200 bg-white p-6 space-y-6 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <button
                 type="button"
-                onClick={() => setActiveProductId(null)}
+                onClick={() => setSelectedId(null)}
                 className="rounded-xl bg-slate-100 px-4 py-2 text-xs font-black text-slate-800 hover:bg-slate-200"
               >
-                ← العودة إلى المنتجات
+                ← العودة للمنتجات
               </button>
               <button
                 type="button"
-                onClick={handleCopyShareLink}
+                onClick={handleCopyUrl}
                 className="rounded-xl bg-[#673DE6] px-4 py-2 text-xs font-black text-white hover:bg-[#552EC7]"
               >
-                {copiedLink ? "تم نسخ الرابط ✓" : "نسخ رابط المنتج"}
+                {copied ? "تم نسخ الرابط ✓" : "نسخ رابط المنتج"}
               </button>
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               <div className="lg:col-span-6 space-y-4">
                 <div className="aspect-square w-full overflow-hidden rounded-2xl bg-slate-100">
-                  {activeProduct.image ? (
+                  {selectedProduct.image ? (
                     <img
-                      src={activeProduct.image}
-                      alt={activeProduct.name}
+                      src={selectedProduct.image}
+                      alt={selectedProduct.name}
                       className="h-full w-full object-cover"
                     />
                   ) : (
@@ -450,26 +448,32 @@ export default function SinglePageStore() {
                     </div>
                   )}
                 </div>
-                <h1 className="text-2xl font-black">{activeProduct.name}</h1>
-                <p className="text-sm text-slate-600 leading-relaxed">{activeProduct.description}</p>
+                <h1 className="text-2xl font-black">{selectedProduct.name}</h1>
+                <p className="text-sm text-slate-600 leading-relaxed">{selectedProduct.description}</p>
               </div>
 
-              <form onSubmit={handleCreateOrder} className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/60 p-5">
+              <form
+                onSubmit={handlePlaceOrder}
+                className="lg:col-span-6 space-y-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5"
+              >
                 <h2 className="text-lg font-black">طلب المنتج — الدفع عند الاستلام</h2>
 
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-700">اللون:</span>
                   <div className="flex items-center gap-2">
-                    {activeProduct.colors.map((c) => {
-                      const chosen = (selectedColors[activeProduct.id] || activeProduct.colors[0]) === c;
+                    {selectedProduct.colors.map((c) => {
+                      const active =
+                        (pickedColors[selectedProduct.id] || selectedProduct.colors[0]) === c;
                       return (
                         <button
                           key={c}
                           type="button"
-                          onClick={() => setSelectedColors((prev) => ({ ...prev, [activeProduct.id]: c }))}
+                          onClick={() =>
+                            setPickedColors((prev) => ({ ...prev, [selectedProduct.id]: c }))
+                          }
                           style={{ backgroundColor: c }}
                           className={`h-6 w-6 rounded-full border ${
-                            chosen ? "ring-2 ring-[#673DE6] ring-offset-2 border-white" : "border-black/20"
+                            active ? "ring-2 ring-[#673DE6] ring-offset-2 border-white" : "border-black/20"
                           }`}
                         />
                       );
@@ -491,24 +495,24 @@ export default function SinglePageStore() {
                   <div>
                     <label className="block text-xs font-bold mb-1">التوصيل</label>
                     <select
-                      value={deliveryType}
-                      onChange={(e) => setDeliveryType(e.target.value as "home" | "pickup")}
+                      value={shippingMethod}
+                      onChange={(e) => setShippingMethod(e.target.value as "home" | "office")}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                     >
                       <option value="home">للمنزل</option>
-                      <option value="pickup">للمكتب</option>
+                      <option value="office">للمكتب</option>
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-bold mb-1">الولاية</label>
                     <select
-                      value={wilaya}
-                      onChange={(e) => setWilaya(e.target.value)}
+                      value={region}
+                      onChange={(e) => setRegion(e.target.value)}
                       className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                     >
-                      {Object.keys(delivery.wilayaRates).map((w) => (
-                        <option key={w} value={w}>
-                          {w}
+                      {Object.keys(shipping.regions).map((r) => (
+                        <option key={r} value={r}>
+                          {r}
                         </option>
                       ))}
                     </select>
@@ -519,16 +523,16 @@ export default function SinglePageStore() {
                   <input
                     type="text"
                     required
-                    value={custName}
-                    onChange={(e) => setCustName(e.target.value)}
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
                     placeholder="الاسم الكامل *"
                     className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm"
                   />
                   <input
                     type="tel"
                     required
-                    value={custPhone}
-                    onChange={(e) => setCustPhone(e.target.value)}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
                     placeholder="رقم الهاتف *"
                     className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-sm"
                   />
@@ -536,8 +540,8 @@ export default function SinglePageStore() {
 
                 <input
                   type="text"
-                  value={custAddress}
-                  onChange={(e) => setCustAddress(e.target.value)}
+                  value={address}
+                  onChange={(e) => setAddress(e.target.value)}
                   placeholder="العنوان / البلدية"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"
                 />
@@ -545,15 +549,17 @@ export default function SinglePageStore() {
                 <div className="rounded-xl bg-white p-3.5 border border-slate-200 space-y-1 text-xs sm:text-sm">
                   <div className="flex justify-between">
                     <span>سعر المنتجات:</span>
-                    <span className="font-bold">{(activeProduct.price * qty).toLocaleString("ar-DZ")} د.ج</span>
+                    <span className="font-bold">
+                      {(selectedProduct.price * qty).toLocaleString("ar-DZ")} د.ج
+                    </span>
                   </div>
                   <div className="flex justify-between">
                     <span>التوصيل:</span>
-                    <span className="font-bold">{shippingCost.toLocaleString("ar-DZ")} د.ج</span>
+                    <span className="font-bold">{deliveryFee.toLocaleString("ar-DZ")} د.ج</span>
                   </div>
                   <div className="flex justify-between border-t pt-1.5 font-black text-base">
                     <span>المجموع:</span>
-                    <span>{grandTotal.toLocaleString("ar-DZ")} د.ج</span>
+                    <span>{totalPrice.toLocaleString("ar-DZ")} د.ج</span>
                   </div>
                 </div>
 
@@ -568,11 +574,11 @@ export default function SinglePageStore() {
           </div>
         )}
 
-        {viewMode === "store" && !activeProduct && (
+        {tab === "shop" && !selectedProduct && (
           <>
-            <section className="rounded-3xl bg-gradient-to-br from-[#1D1E2C] to-[#46279C] p-7 md:p-10 text-white space-y-4">
-              <h1 className="text-2xl sm:text-4xl font-black">{brand.storeName}</h1>
-              <p className="text-sm text-slate-200 max-w-2xl">{brand.tagline}</p>
+            <section className="rounded-3xl bg-gradient-to-br from-[#1D1E2C] to-[#46279C] p-7 md:p-10 text-white space-y-3">
+              <h1 className="text-2xl sm:text-4xl font-black">{brand.name}</h1>
+              <p className="text-sm text-slate-200 max-w-2xl">{brand.subtitle}</p>
             </section>
 
             <section className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-4">
@@ -581,9 +587,9 @@ export default function SinglePageStore() {
                   <button
                     key={cat}
                     type="button"
-                    onClick={() => setSelectedCategory(cat)}
+                    onClick={() => setActiveCategory(cat)}
                     className={`rounded-full px-4 py-1.5 text-xs font-bold ${
-                      selectedCategory === cat
+                      activeCategory === cat
                         ? "bg-[#673DE6] text-white"
                         : "bg-slate-100 text-slate-700 hover:bg-slate-200"
                     }`}
@@ -594,16 +600,16 @@ export default function SinglePageStore() {
               </div>
               <input
                 type="search"
-                value={searchText}
-                onChange={(e) => setSearchText(e.target.value)}
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 placeholder="ابحث عن منتج..."
                 className="h-10 w-full sm:w-60 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
               />
             </section>
 
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredProducts.map((p) => {
-                const activeColor = selectedColors[p.id] || p.colors[0];
+              {visibleProducts.map((p) => {
+                const activeColor = pickedColors[p.id] || p.colors[0];
                 return (
                   <article
                     key={p.id}
@@ -619,7 +625,7 @@ export default function SinglePageStore() {
                           </div>
                         )}
                         <span className="absolute top-3 right-3 rounded-full bg-slate-900 px-3 py-1 text-[11px] font-bold text-white">
-                          {p.badge}
+                          {p.tag}
                         </span>
                       </div>
                       <div className="p-5 space-y-2">
@@ -637,10 +643,12 @@ export default function SinglePageStore() {
                             <button
                               key={c}
                               type="button"
-                              onClick={() => setSelectedColors((prev) => ({ ...prev, [p.id]: c }))}
+                              onClick={() => setPickedColors((prev) => ({ ...prev, [p.id]: c }))}
                               style={{ backgroundColor: c }}
                               className={`h-5 w-5 rounded-full border ${
-                                activeColor === c ? "ring-2 ring-[#673DE6] ring-offset-2 border-white" : "border-black/15"
+                                activeColor === c
+                                  ? "ring-2 ring-[#673DE6] ring-offset-2 border-white"
+                                  : "border-black/15"
                               }`}
                             />
                           ))}
@@ -649,16 +657,18 @@ export default function SinglePageStore() {
 
                       <div className="flex items-center justify-between border-t pt-3">
                         <div>
-                          <span className="font-black text-base">{p.price.toLocaleString("ar-DZ")} د.ج</span>
-                          {p.compareAtPrice && (
+                          <span className="font-black text-base">
+                            {p.price.toLocaleString("ar-DZ")} د.ج
+                          </span>
+                          {p.oldPrice && (
                             <span className="mr-2 text-xs line-through text-slate-400">
-                              {p.compareAtPrice.toLocaleString("ar-DZ")} د.ج
+                              {p.oldPrice.toLocaleString("ar-DZ")} د.ج
                             </span>
                           )}
                         </div>
                         <button
                           type="button"
-                          onClick={() => setActiveProductId(p.id)}
+                          onClick={() => setSelectedId(p.id)}
                           className="rounded-xl bg-[#673DE6] px-4 py-2 text-xs font-black text-white hover:bg-[#552EC7]"
                         >
                           اطلب الآن
@@ -672,46 +682,55 @@ export default function SinglePageStore() {
           </>
         )}
 
-        {viewMode === "admin" && (
+        {tab === "admin" && (
           <div className="space-y-8">
-            <form onSubmit={handleSaveBrand} className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
+            <form
+              onSubmit={handleSaveBrand}
+              className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4"
+            >
               <h2 className="text-lg font-black">إعدادات المتجر واللوغو</h2>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <input
                   type="text"
-                  value={brand.storeName}
-                  onChange={(e) => setBrand({ ...brand, storeName: e.target.value })}
+                  value={brand.name}
+                  onChange={(e) => setBrand({ ...brand, name: e.target.value })}
                   placeholder="اسم المتجر"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <input
                   type="url"
-                  value={brand.logoUrl}
-                  onChange={(e) => setBrand({ ...brand, logoUrl: e.target.value })}
+                  value={brand.logo}
+                  onChange={(e) => setBrand({ ...brand, logo: e.target.value })}
                   placeholder="رابط صورة اللوغو (https://...)"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <input
                   type="text"
-                  value={brand.tagline}
-                  onChange={(e) => setBrand({ ...brand, tagline: e.target.value })}
+                  value={brand.subtitle}
+                  onChange={(e) => setBrand({ ...brand, subtitle: e.target.value })}
                   placeholder="وصف قصير للمتجر"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
               </div>
-              <button type="submit" className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white"
+              >
                 حفظ المتجر واللوغو
               </button>
             </form>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-              <form onSubmit={handleAddProduct} className="lg:col-span-5 rounded-3xl border border-slate-200 bg-white p-6 space-y-3">
+              <form
+                onSubmit={handleAddProduct}
+                className="lg:col-span-5 rounded-3xl border border-slate-200 bg-white p-6 space-y-3"
+              >
                 <h2 className="text-lg font-black">إضافة منتج جديد</h2>
                 <input
                   type="text"
                   required
-                  value={pName}
-                  onChange={(e) => setPName(e.target.value)}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
                   placeholder="اسم المنتج *"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
@@ -720,42 +739,45 @@ export default function SinglePageStore() {
                     type="number"
                     required
                     min={1}
-                    value={pPrice}
-                    onChange={(e) => setPPrice(e.target.value)}
+                    value={price}
+                    onChange={(e) => setPrice(e.target.value)}
                     placeholder="السعر *"
                     className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
                   <input
                     type="number"
                     min={1}
-                    value={pCompare}
-                    onChange={(e) => setPCompare(e.target.value)}
+                    value={oldPrice}
+                    onChange={(e) => setOldPrice(e.target.value)}
                     placeholder="قبل الخصم"
                     className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
                 </div>
                 <input
                   type="text"
-                  value={pCat}
-                  onChange={(e) => setPCat(e.target.value)}
+                  value={category}
+                  onChange={(e) => setCategory(e.target.value)}
                   placeholder="القسم"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <input
                   type="url"
-                  value={pImage}
-                  onChange={(e) => setPImage(e.target.value)}
+                  value={image}
+                  onChange={(e) => setImage(e.target.value)}
                   placeholder="رابط الصورة (https://...)"
                   className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <textarea
                   rows={2}
-                  value={pDesc}
-                  onChange={(e) => setPDesc(e.target.value)}
+                  value={desc}
+                  onChange={(e) => setDesc(e.target.value)}
                   placeholder="الوصف"
                   className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm"
                 />
-                <button type="submit" className="w-full rounded-xl bg-[#673DE6] py-2.5 text-sm font-black text-white">
+                <button
+                  type="submit"
+                  className="w-full rounded-xl bg-[#673DE6] py-2.5 text-sm font-black text-white"
+                >
                   إضافة المنتج
                 </button>
               </form>
@@ -784,22 +806,29 @@ export default function SinglePageStore() {
               </div>
             </div>
 
-            <form onSubmit={handleSaveDelivery} className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
+            <form
+              onSubmit={handleSaveShipping}
+              className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4"
+            >
               <h2 className="text-lg font-black">التوصيل والولايات</h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <input
                   type="number"
                   min={0}
-                  value={delivery.homeFee}
-                  onChange={(e) => setDelivery({ ...delivery, homeFee: Number(e.target.value) || 0 })}
+                  value={shipping.homePrice}
+                  onChange={(e) =>
+                    setShipping({ ...shipping, homePrice: Number(e.target.value) || 0 })
+                  }
                   placeholder="سعر التوصيل للمنزل"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <input
                   type="number"
                   min={0}
-                  value={delivery.pickupFee}
-                  onChange={(e) => setDelivery({ ...delivery, pickupFee: Number(e.target.value) || 0 })}
+                  value={shipping.officePrice}
+                  onChange={(e) =>
+                    setShipping({ ...shipping, officePrice: Number(e.target.value) || 0 })
+                  }
                   placeholder="سعر التوصيل للمكتب"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
@@ -807,54 +836,60 @@ export default function SinglePageStore() {
               <div className="flex flex-wrap gap-2">
                 <input
                   type="text"
-                  value={wName}
-                  onChange={(e) => setWName(e.target.value)}
+                  value={regionName}
+                  onChange={(e) => setRegionName(e.target.value)}
                   placeholder="اسم الولاية (مثال: 06 - بجاية)"
                   className="h-10 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <input
                   type="number"
                   min={0}
-                  value={wFee}
-                  onChange={(e) => setWFee(e.target.value)}
+                  value={regionFee}
+                  onChange={(e) => setRegionFee(e.target.value)}
                   placeholder="سعر الولاية"
                   className="h-10 w-36 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                 />
                 <button
                   type="button"
-                  onClick={handleAddWilaya}
+                  onClick={handleAddRegion}
                   className="h-10 rounded-xl bg-slate-900 px-4 text-xs font-black text-white"
                 >
                   + إضافة ولاية
                 </button>
               </div>
               <div className="flex flex-wrap gap-2">
-                {Object.entries(delivery.wilayaRates).map(([name, fee]) => (
+                {Object.entries(shipping.regions).map(([name, fee]) => (
                   <span key={name} className="rounded-xl bg-slate-100 px-3 py-1.5 text-xs font-bold">
                     {name}: {Number(fee).toLocaleString("ar-DZ")} د.ج
                   </span>
                 ))}
               </div>
-              <button type="submit" className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white"
+              >
                 حفظ التوصيل
               </button>
             </form>
 
-            <form onSubmit={handleSaveTracking} className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4">
+            <form
+              onSubmit={handleSavePixels}
+              className="rounded-3xl border border-slate-200 bg-white p-6 space-y-4"
+            >
               <h2 className="text-lg font-black">بيكسلات وتوكنات فيسبوك وتيك توك</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <input
                     type="text"
-                    value={tracking.fbPixel}
-                    onChange={(e) => setTracking({ ...tracking, fbPixel: e.target.value })}
+                    value={pixels.fbId}
+                    onChange={(e) => setPixels({ ...pixels, fbId: e.target.value })}
                     placeholder="Facebook Pixel ID"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
                   <input
                     type="text"
-                    value={tracking.fbToken}
-                    onChange={(e) => setTracking({ ...tracking, fbToken: e.target.value })}
+                    value={pixels.fbToken}
+                    onChange={(e) => setPixels({ ...pixels, fbToken: e.target.value })}
                     placeholder="Facebook Access Token"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
@@ -862,21 +897,24 @@ export default function SinglePageStore() {
                 <div className="space-y-2">
                   <input
                     type="text"
-                    value={tracking.ttPixel}
-                    onChange={(e) => setTracking({ ...tracking, ttPixel: e.target.value })}
+                    value={pixels.ttId}
+                    onChange={(e) => setPixels({ ...pixels, ttId: e.target.value })}
                     placeholder="TikTok Pixel ID"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
                   <input
                     type="text"
-                    value={tracking.ttToken}
-                    onChange={(e) => setTracking({ ...tracking, ttToken: e.target.value })}
+                    value={pixels.ttToken}
+                    onChange={(e) => setPixels({ ...pixels, ttToken: e.target.value })}
                     placeholder="TikTok Access Token"
                     className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm"
                   />
                 </div>
               </div>
-              <button type="submit" className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white">
+              <button
+                type="submit"
+                className="rounded-xl bg-[#673DE6] px-5 py-2.5 text-xs font-black text-white"
+              >
                 حفظ البيكسلات والتوكنات
               </button>
             </form>
@@ -888,18 +926,24 @@ export default function SinglePageStore() {
               ) : (
                 <div className="divide-y divide-slate-100">
                   {orders.map((o) => (
-                    <div key={o.id} className="py-3 flex flex-wrap justify-between gap-2 text-xs sm:text-sm">
+                    <div
+                      key={o.id}
+                      className="py-3 flex flex-wrap justify-between gap-2 text-xs sm:text-sm"
+                    >
                       <div>
                         <p className="font-black">
-                          {o.id} — {o.productName} × {o.quantity}
+                          {o.id} — {o.product} × {o.qty}
                         </p>
                         <p className="text-slate-500">
-                          {o.customerName} ({o.customerPhone}) • {o.wilaya} ({o.deliveryType === "home" ? "منزل" : "مكتب"})
+                          {o.customer} ({o.phone}) • {o.region} (
+                          {o.shippingMethod === "home" ? "منزل" : "مكتب"})
                         </p>
                       </div>
                       <div className="text-left">
-                        <p className="font-black text-emerald-700">{o.total.toLocaleString("ar-DZ")} د.ج</p>
-                        <p className="text-[11px] text-slate-400">{o.createdAt}</p>
+                        <p className="font-black text-emerald-700">
+                          {o.total.toLocaleString("ar-DZ")} د.ج
+                        </p>
+                        <p className="text-[11px] text-slate-400">{o.date}</p>
                       </div>
                     </div>
                   ))}
