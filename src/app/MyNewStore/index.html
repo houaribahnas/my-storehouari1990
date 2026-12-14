@@ -162,7 +162,7 @@ index
       outline: none;
       font-family: inherit;
       font-size: 0.84rem;
-      width: 135px;
+      width: 140px;
       color: var(--ink-primary);
     }
 
@@ -176,16 +176,13 @@ index
       font-family: inherit;
       font-size: 0.84rem;
       font-weight: 600;
-      padding: 6px 12px;
+      padding: 6px 13px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.2s ease;
     }
 
     .icon-btn:hover { background: #f3f4f6; }
-
-    .admin-btn { background: #111827; color: #fff; border-color: #111827; }
-    .admin-btn:hover { background: #1f2937; }
 
     .cart-count-pill {
       background: var(--accent-red);
@@ -262,6 +259,7 @@ index
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      transition: background 0.2s ease;
     }
 
     .btn-primary-red:hover { background: var(--accent-red-hover); }
@@ -447,15 +445,15 @@ index
       color: var(--ink-primary);
     }
 
-    .card-actions-row { display: flex; gap: 8px; padding: 0 16px 16px; }
+    .card-actions-row { padding: 0 16px 16px; }
 
     .add-bag-btn {
-      flex: 1;
+      width: 100%;
       background: var(--ink-primary);
       color: #ffffff;
       border: none;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.86rem;
       font-weight: 700;
       padding: 9px 12px;
       border-radius: var(--radius-sm);
@@ -464,19 +462,7 @@ index
 
     .add-bag-btn:hover { background: #1f2937; }
 
-    .view-page-btn {
-      background: #f3f4f6;
-      color: var(--ink-primary);
-      border: 1px solid var(--border-light);
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
-    }
-
-    /* Standalone Product Page View (Dedicated URL ?product=...) */
+    /* Standalone Product Page (Clean customer view when ?product=ID is opened in its own tab) */
     .standalone-product-view {
       display: none;
       background: var(--surface);
@@ -497,27 +483,6 @@ index
       margin-bottom: 24px;
       border-bottom: 1px solid var(--border-light);
       flex-wrap: wrap;
-    }
-
-    .url-share-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: #f9fafb;
-      border: 1px solid var(--border-light);
-      border-radius: 10px;
-      padding: 6px 12px;
-      flex-wrap: wrap;
-    }
-
-    .url-share-box input {
-      border: none;
-      background: transparent;
-      font-family: 'Inter', monospace;
-      font-size: 0.8rem;
-      color: var(--ink-secondary);
-      width: 280px;
-      max-width: 100%;
     }
 
     .standalone-grid {
@@ -734,99 +699,150 @@ index
     .feedback-msg { margin-top: 10px; font-size: 0.82rem; font-weight: 600; color: var(--success-green); }
     .error-msg { margin-top: 10px; font-size: 0.82rem; font-weight: 600; color: var(--accent-red); }
 
-    /* Admin Dashboard Modal */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.65);
-      backdrop-filter: blur(4px);
+    /* =========================================================
+       DEDICATED ADMIN WORKSPACE (?admin=1 in its own Web Tab)
+       Completely hidden from regular shoppers!
+    ========================================================= */
+    .admin-workspace {
       display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 100;
-      padding: 16px;
+      min-height: 100vh;
+      background: #f1f5f9;
+      color: var(--ink-primary);
     }
 
-    .modal-backdrop.open { display: flex; }
+    .admin-workspace.active { display: block; }
 
-    .admin-modal {
-      background: #ffffff;
-      width: 100%;
-      max-width: 960px;
-      max-height: 90vh;
-      border-radius: 20px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.3);
+    .admin-shell {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
     }
 
-    .admin-header {
-      background: #09131e;
+    .admin-top-banner {
+      background: linear-gradient(135deg, #09131e 0%, #1e293b 100%);
       color: #fff;
-      padding: 18px 24px;
+      border-radius: 18px;
+      padding: 22px 28px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-    }
-
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      padding: 12px 24px;
-      background: #f8fafc;
-      border-bottom: 1px solid var(--border-light);
+      gap: 16px;
       flex-wrap: wrap;
+      margin-bottom: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.15);
     }
 
-    .admin-tab-btn {
-      border: 1px solid var(--border-light);
-      background: #fff;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 700;
+    .admin-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .admin-icon-card {
+      background: #ffffff;
+      border: 2px solid var(--border-light);
+      border-radius: 16px;
+      padding: 18px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-align: start;
+      font-family: inherit;
+      transition: all 0.2s ease;
     }
 
-    .admin-tab-btn.active { background: #111827; color: #fff; border-color: #111827; }
+    .admin-icon-card:hover { border-color: #94a3b8; transform: translateY(-2px); }
+    .admin-icon-card.active {
+      border-color: var(--accent-red);
+      background: #fff5f5;
+      box-shadow: 0 10px 22px rgba(201, 42, 42, 0.1);
+    }
 
-    .admin-body { padding: 22px 24px; overflow-y: auto; flex: 1; }
+    .admin-card-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #111827;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .admin-icon-card.active .admin-card-ico { background: var(--accent-red); }
+
+    .admin-panel-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+    }
+
     .admin-pane { display: none; }
     .admin-pane.active { display: block; }
 
     .pixel-card {
       border: 1px solid var(--border-light);
       border-radius: 14px;
-      padding: 16px;
+      padding: 18px;
       margin-bottom: 16px;
       background: #fcfcfb;
     }
 
-    .pixel-card h4 { margin-bottom: 8px; font-size: 1rem; }
+    .pixel-card h4 { margin-bottom: 10px; font-size: 1.02rem; }
 
-    .admin-list-item {
+    .admin-prod-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px;
+      gap: 14px;
+      padding: 14px;
       border: 1px solid var(--border-light);
-      border-radius: 10px;
-      margin-bottom: 10px;
+      border-radius: 12px;
+      margin-bottom: 12px;
       background: #fff;
       flex-wrap: wrap;
     }
+
+    .admin-action-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ico-sm {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1px solid var(--border-light);
+      background: #f8fafc;
+      color: var(--ink-primary);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ico-sm:hover { background: #e2e8f0; }
+    .btn-ico-edit { background: #eff6ff; border-color: #bfdbfe; color: #1d4ed8; }
+    .btn-ico-open { background: #f0fdf4; border-color: #bbf7d0; color: #15803d; }
+    .btn-ico-del { background: #fef2f2; border-color: #fecaca; color: #b91c1c; }
 
     .event-log-box {
       background: #0f172a;
       color: #38bdf8;
       font-family: 'Inter', monospace;
       font-size: 0.78rem;
-      padding: 12px;
+      padding: 14px;
       border-radius: 10px;
-      max-height: 150px;
+      max-height: 180px;
       overflow-y: auto;
       margin-top: 12px;
       direction: ltr;
@@ -841,12 +857,16 @@ index
   </style>
 </head>
 <body>
-  <div class="page-shell">
-    <!-- Topbar -->
+
+  <!-- =========================================================
+       VIEW A: CLEAN CUSTOMER STOREFRONT (Default View)
+       No admin buttons, no raw URLs exposed to shoppers!
+  ========================================================= -->
+  <div class="page-shell" id="customerStoreView">
     <header class="topbar">
       <div class="brand-group">
         <a class="brand-logo" id="homeLogoBtn">
-          <span>ShoeCommerce</span>
+          <span id="storeBrandTitle">ShoeCommerce</span>
           <span class="badge-sub">DZD • VALORÉ</span>
         </a>
         <nav class="nav-links" aria-label="Categories">
@@ -860,7 +880,7 @@ index
       </div>
 
       <div class="header-actions">
-        <!-- Language Switcher: AR / FR / EN -->
+        <!-- 3 Languages Switcher: AR / FR / EN -->
         <div class="lang-switcher" role="group" aria-label="Language">
           <button class="lang-btn active" data-lang="ar" type="button">AR</button>
           <button class="lang-btn" data-lang="fr" type="button">FR</button>
@@ -876,10 +896,6 @@ index
           <span>🛍️ <span data-i18n="bagBtn">الحقيبة</span></span>
           <span class="cart-count-pill" id="headerBagCount">2</span>
         </button>
-
-        <button class="icon-btn admin-btn" id="openAdminBtn" type="button">
-          <span>⚙️ <span data-i18n="adminBtn">الإدارة والبيكسل</span></span>
-        </button>
       </div>
     </header>
 
@@ -887,11 +903,11 @@ index
     <section class="hero-section" id="heroSection">
       <div class="hero-grid">
         <div>
-          <div class="promo-tag" data-i18n="promoTag">⚡ عرض لفترة محدودة • خصم حتى 30% • الدفع عند الاستلام</div>
+          <div class="promo-tag" id="heroPromoTagText" data-i18n="promoTag">⚡ عرض لفترة محدودة • خصم حتى 30% • الدفع عند الاستلام</div>
           <h1 class="hero-title" id="heroTitleHtml">
             انطلق نحو <span class="highlight-red">الأناقة</span><br />والراحة اليومية
           </h1>
-          <p class="hero-desc" data-i18n="heroDesc">
+          <p class="hero-desc" id="heroDescText" data-i18n="heroDesc">
             اكتشف تشكيلتنا المختارة من الأحذية العصرية والملابس اليومية المصممة لتجمع بين المتانة، خفة الحركة، والتفاصيل الراقية.
           </p>
           <div class="hero-cta-row">
@@ -905,7 +921,7 @@ index
         </div>
 
         <div class="hero-showcase">
-          <div class="tilted-frame" onclick="openStandaloneProduct('p1')">
+          <div class="tilted-frame" onclick="openProductInNewTab('p1')">
             <div class="tilted-badge">-30%</div>
             <div class="shoe-art">
               <div class="shoe-art-title">Air Nomad Suede</div>
@@ -917,22 +933,18 @@ index
       </div>
     </section>
 
-    <!-- Main Content -->
+    <!-- Main Storefront -->
     <main class="main-container">
-      <!-- Standalone Landing Page for Single Product (?product=ID) -->
+      <!-- Standalone Product Landing View (Opened in its own Web Tab via ?product=ID) -->
       <section class="standalone-product-view" id="standaloneProductView" aria-label="Product Landing Page">
         <div class="standalone-topbar">
-          <button class="icon-btn" id="backToStoreBtn" type="button" data-i18n="backToStore">← العودة إلى المتجر</button>
-          <div class="url-share-box">
-            <span style="font-size:0.8rem; font-weight:700;" data-i18n="directLinkLabel">رابط الإعلان المباشر:</span>
-            <input type="text" id="productShareUrlInput" readonly />
-            <button class="apply-btn" style="padding:5px 10px;" id="copyProductUrlBtn" type="button" data-i18n="copyUrl">نسخ الرابط</button>
-          </div>
+          <button class="icon-btn" id="backToStoreBtn" type="button" data-i18n="backToStore">← تصفح باقي منتجات المتجر</button>
+          <span style="font-size:0.84rem; color:#22a06b; font-weight:700;">✔ الدفع عند الاستلام • توصيل لجميع الولايات</span>
         </div>
         <div id="standaloneProductContent"></div>
       </section>
 
-      <!-- Catalog Section -->
+      <!-- Products Catalog Grid -->
       <div id="catalogContainer">
         <div class="section-header" id="productsSection">
           <div>
@@ -1018,40 +1030,121 @@ index
     </main>
   </div>
 
-  <!-- Admin & Marketing Pixels Dashboard Modal -->
-  <div class="modal-backdrop" id="adminModalBackdrop">
-    <div class="admin-modal">
-      <div class="admin-header">
+  <!-- =========================================================
+       VIEW B: DEDICATED ADMIN TAB (?admin=1)
+       Full control over Products, Store Settings, Orders & Pixels
+  ========================================================= -->
+  <div class="admin-workspace" id="adminWorkspaceView">
+    <div class="admin-shell">
+      <div class="admin-top-banner">
         <div>
-          <strong style="font-size:1.1rem;" data-i18n="adminModalTitle">لوحة إدارة المتجر والبيكسل الإعلاني</strong>
-          <div style="font-size:0.78rem; color:#94a3b8;">Meta Pixel • Conversions API Token • TikTok Pixel • TikTok Events Token</div>
+          <h1 style="font-size:1.35rem; font-weight:800;">🛡️ لوحة الإدارة المتكاملة للمتجر</h1>
+          <p style="font-size:0.84rem; color:#cbd5e1;">إدارة المنتجات وتعديلها، نسخ روابط الإعلانات المباشرة، إعدادات المتجر، وربط Meta &amp; TikTok Pixel</p>
         </div>
-        <button class="icon-btn" id="closeAdminBtn" type="button">✕</button>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button class="btn-secondary-light" type="button" onclick="openStorefrontTab()">🏪 فتح واجهة الزبائن في تبويب جديد</button>
+        </div>
       </div>
 
-      <div class="admin-tabs">
-        <button class="admin-tab-btn active" data-admin-tab="pixelsPane" type="button" data-i18n="tabPixels">البيكسل والتتبع (Meta &amp; TikTok)</button>
-        <button class="admin-tab-btn" data-admin-tab="productsPane" type="button" data-i18n="tabProducts">إدارة المنتجات والروابط</button>
-        <button class="admin-tab-btn" data-admin-tab="ordersPane" type="button" data-i18n="tabOrders">الطلبات الواردة (<span id="ordersCountBadge">0</span>)</button>
+      <!-- Icon Navigation Cards -->
+      <div class="admin-nav-grid">
+        <button class="admin-icon-card active" data-admin-pane="paneProducts" type="button">
+          <div class="admin-card-ico">📦</div>
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">إدارة المنتجات</div>
+            <div style="font-size:0.78rem; color:#6b7280;">إضافة، تعديل، حذف، وروابط الإعلانات</div>
+          </div>
+        </button>
+
+        <button class="admin-icon-card" data-admin-pane="panePixels" type="button">
+          <div class="admin-card-ico">🎯</div>
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">البيكسل والتتبع</div>
+            <div style="font-size:0.78rem; color:#6b7280;">Meta Pixel/Token &amp; TikTok Ads</div>
+          </div>
+        </button>
+
+        <button class="admin-icon-card" data-admin-pane="paneOrders" type="button">
+          <div class="admin-card-ico">🧾</div>
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">الطلبات (<span id="adminOrdersBadge">0</span>)</div>
+            <div style="font-size:0.78rem; color:#6b7280;">متابعة طلبات الزبائن الواردة</div>
+          </div>
+        </button>
+
+        <button class="admin-icon-card" data-admin-pane="paneSettings" type="button">
+          <div class="admin-card-ico">🎨</div>
+          <div>
+            <div style="font-weight:800; font-size:0.98rem;">تخصيص المتجر</div>
+            <div style="font-size:0.78rem; color:#6b7280;">اسم المتجر، التوصيل المجاني، والخصم</div>
+          </div>
+        </button>
       </div>
 
-      <div class="admin-body">
-        <!-- Tab 1: Pixels & Tokens -->
-        <div class="admin-pane active" id="pixelsPane">
+      <div class="admin-panel-box">
+        <!-- PANE 1: Manage & Edit Products -->
+        <div class="admin-pane active" id="paneProducts">
+          <div class="pixel-card">
+            <h4 id="productFormTitle">➕ إضافة منتج جديد (بالدينار الجزائري د.ج)</h4>
+            <input type="hidden" id="editProductIdHidden" value="" />
+            <div class="form-grid-2">
+              <input class="field-input" id="prodNameArInput" type="text" placeholder="اسم المنتج بالعربية *" />
+              <input class="field-input" id="prodNameFrInput" type="text" placeholder="Nom du produit (Français)" />
+            </div>
+            <div class="form-grid-2">
+              <input class="field-input" id="prodNameEnInput" type="text" placeholder="Product Name (English)" />
+              <select class="field-input" id="prodCatInput">
+                <option value="Men">رجالي / Homme / Men</option>
+                <option value="Women">نسائي / Femme / Women</option>
+                <option value="Sports">رياضي / Sport / Sports</option>
+                <option value="Casual">كاجوال / Casual</option>
+              </select>
+            </div>
+            <div class="form-grid-2">
+              <input class="field-input" id="prodPriceInput" type="number" placeholder="السعر الحالي بالدينار (مثال: 8500) *" />
+              <input class="field-input" id="prodOldPriceInput" type="number" placeholder="السعر القديم قبل التخفيض (اختياري)" />
+            </div>
+            <div class="form-grid-2">
+              <input class="field-input" id="prodColorsInput" type="text" placeholder="الألوان مفصولة بفاصلة (مثال: أسود, أبيض, جملي)" />
+              <input class="field-input" id="prodSizesInput" type="text" placeholder="المقاسات مفصولة بفاصلة (مثال: 40, 41, 42, 43)" />
+            </div>
+            <div class="form-grid-2">
+              <input class="field-input" id="prodMediaInput" type="text" placeholder="رابط صورة المنتج (https://...) أو رمز تعبيري 👟" />
+              <select class="field-input" id="prodBadgeInput">
+                <option value="New">جديد (New)</option>
+                <option value="Featured">مميز (Featured)</option>
+                <option value="Sale">تخفيض (Sale)</option>
+              </select>
+            </div>
+            <input class="field-input" style="margin-bottom:12px;" id="prodDescArInput" type="text" placeholder="وصف مختصر للمنتج يظهر في صفحة الإعلان المستقلة" />
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button class="btn-primary-red" id="saveProductBtn" type="button">💾 حفظ المنتج في المتجر</button>
+              <button class="icon-btn" id="cancelEditProductBtn" type="button" style="display:none;">✕ إلغاء التعديل</button>
+            </div>
+            <div id="productFormFeedback"></div>
+          </div>
+
+          <h3 style="margin:18px 0 12px; font-size:1.1rem;">📋 قائمة المنتجات الحالية (اضغط "تعديل" لتحديث أي منتج أو "نسخ الرابط" للإعلانات)</h3>
+          <div id="adminProductsList"></div>
+        </div>
+
+        <!-- PANE 2: Meta & TikTok Pixels -->
+        <div class="admin-pane" id="panePixels">
           <div class="pixel-card">
             <h4>📘 Meta Ads Business (Facebook Pixel &amp; Conversions API Token)</h4>
             <div class="form-grid-2">
               <div>
-                <label style="font-size:0.78rem; font-weight:700;">Meta Pixel ID</label>
+                <label style="font-size:0.8rem; font-weight:700;">Meta Pixel ID</label>
                 <input class="field-input" id="metaPixelIdInput" type="text" placeholder="مثال: 123456789012345" />
               </div>
               <div>
-                <label style="font-size:0.78rem; font-weight:700;">Meta Access Token (CAPI)</label>
+                <label style="font-size:0.8rem; font-weight:700;">Meta Access Token (CAPI)</label>
                 <input class="field-input" id="metaTokenInput" type="password" placeholder="EAABsbCS1iHgBO..." />
               </div>
             </div>
             <div>
-              <label style="font-size:0.78rem; font-weight:700;">Test Event Code (اختياري للاختبار)</label>
+              <label style="font-size:0.8rem; font-weight:700;">Test Event Code (اختياري لاختبار الأحداث)</label>
               <input class="field-input" id="metaTestCodeInput" type="text" placeholder="TEST12345" />
             </div>
           </div>
@@ -1060,56 +1153,62 @@ index
             <h4>🎵 TikTok Ads Business (TikTok Pixel &amp; Events API Token)</h4>
             <div class="form-grid-2">
               <div>
-                <label style="font-size:0.78rem; font-weight:700;">TikTok Pixel ID</label>
+                <label style="font-size:0.8rem; font-weight:700;">TikTok Pixel ID</label>
                 <input class="field-input" id="tiktokPixelIdInput" type="text" placeholder="مثال: C9A1B2C3D4E5F6G7" />
               </div>
               <div>
-                <label style="font-size:0.78rem; font-weight:700;">TikTok Access Token (Events API)</label>
+                <label style="font-size:0.8rem; font-weight:700;">TikTok Access Token (Events API)</label>
                 <input class="field-input" id="tiktokTokenInput" type="password" placeholder="tt_access_token_..." />
               </div>
             </div>
           </div>
 
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button class="btn-primary-red" id="savePixelsBtn" type="button" data-i18n="savePixelsBtn">حفظ إعدادات البيكسل والتوكن</button>
-            <button class="icon-btn" id="testPixelFireBtn" type="button" data-i18n="testPixelBtn">إرسال حدث تجريبي (Test Event)</button>
+            <button class="btn-primary-red" id="savePixelsBtn" type="button">💾 حفظ إعدادات البيكسل والتوكن</button>
+            <button class="icon-btn" id="testPixelFireBtn" type="button">⚡ إرسال حدث تجريبي (Test Purchase)</button>
           </div>
           <div id="pixelSaveStatus"></div>
 
-          <div style="margin-top:14px; font-size:0.82rem; font-weight:700;">سجل أحداث التتبع المباشر (PageView / ViewContent / AddToCart / Purchase):</div>
+          <div style="margin-top:16px; font-size:0.84rem; font-weight:700;">سجل أحداث التتبع المباشر:</div>
           <div class="event-log-box" id="pixelEventLogBox"></div>
         </div>
 
-        <!-- Tab 2: Manage Products & Direct URLs -->
-        <div class="admin-pane" id="productsPane">
-          <div class="pixel-card">
-            <h4 data-i18n="addProductHeading">إضافة منتج جديد (بالدينار الجزائري د.ج)</h4>
-            <div class="form-grid-2">
-              <input class="field-input" id="newProdNameAr" type="text" placeholder="اسم المنتج بالعربية" />
-              <input class="field-input" id="newProdNameFr" type="text" placeholder="Nom du produit (FR)" />
-            </div>
-            <div class="form-grid-2">
-              <input class="field-input" id="newProdNameEn" type="text" placeholder="Product Name (EN)" />
-              <input class="field-input" id="newProdPrice" type="number" placeholder="السعر بالدينار (مثال: 8500)" />
-            </div>
-            <div class="form-grid-2">
-              <select class="field-input" id="newProdCat">
-                <option value="Men">رجالي / Homme / Men</option>
-                <option value="Women">نسائي / Femme / Women</option>
-                <option value="Sports">رياضي / Sport / Sports</option>
-                <option value="Casual">كاجوال / Casual</option>
-              </select>
-              <input class="field-input" id="newProdImg" type="text" placeholder="رابط صورة أو إيموجي (مثال: 👟 أو https://...)" />
-            </div>
-            <button class="btn-primary-red" id="addNewProductBtn" type="button" data-i18n="addProductBtn">+ إضافة المنتج للمتجر</button>
+        <!-- PANE 3: Orders -->
+        <div class="admin-pane" id="paneOrders">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+            <h3 style="font-size:1.1rem;">🧾 سجل الطلبات المؤكدة</h3>
+            <button class="btn-ico-sm btn-ico-del" type="button" onclick="clearAllOrders()">🗑️ مسح السجل</button>
           </div>
-
-          <div id="adminProductsList"></div>
+          <div id="adminOrdersList"></div>
         </div>
 
-        <!-- Tab 3: Orders -->
-        <div class="admin-pane" id="ordersPane">
-          <div id="adminOrdersList"></div>
+        <!-- PANE 4: Store Customization Settings -->
+        <div class="admin-pane" id="paneSettings">
+          <div class="pixel-card">
+            <h4>🎨 تخصيص هوية المتجر وحد التوصيل المجاني</h4>
+            <div class="form-grid-2">
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">اسم المتجر (Brand Name)</label>
+                <input class="field-input" id="settingBrandNameInput" type="text" placeholder="ShoeCommerce" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">حد التوصيل المجاني (بالدينار د.ج)</label>
+                <input class="field-input" id="settingFreeShipInput" type="number" placeholder="25000" />
+              </div>
+            </div>
+            <div class="form-grid-2">
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">رمز الخصم المخصص</label>
+                <input class="field-input" id="settingPromoCodeInput" type="text" placeholder="SAVE10" />
+              </div>
+              <div>
+                <label style="font-size:0.8rem; font-weight:700;">نسبة الخصم (%)</label>
+                <input class="field-input" id="settingPromoPctInput" type="number" placeholder="10" />
+              </div>
+            </div>
+            <button class="btn-primary-red" id="saveStoreSettingsBtn" type="button">💾 حفظ إعدادات المتجر</button>
+            <div id="settingsSaveFeedback"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1128,7 +1227,6 @@ index
         navSale: "تخفيضات",
         searchPlaceholder: "ابحث عن منتج...",
         bagBtn: "الحقيبة",
-        adminBtn: "الإدارة والبيكسل",
         promoTag: "⚡ عرض لفترة محدودة • خصم حتى 30% • الدفع عند الاستلام",
         heroTitleHtml: 'انطلق نحو <span class="highlight-red">الأناقة</span><br />والراحة اليومية',
         heroDesc: "اكتشف تشكيلتنا المختارة من الأحذية العصرية والملابس اليومية المصممة لتجمع بين المتانة، خفة الحركة، والتفاصيل الراقية.",
@@ -1138,11 +1236,7 @@ index
         heroCardSub: "لون جملي دافئ • نعل مريح للخطوات الطويلة",
         featuredTitle: "المنتجات المميزة",
         addToBag: "أضف إلى الحقيبة",
-        openProductPage: "صفحة المنتج",
-        backToStore: "← العودة إلى المتجر",
-        directLinkLabel: "رابط الإعلان المباشر (Meta / TikTok):",
-        copyUrl: "نسخ الرابط",
-        urlCopied: "تم نسخ رابط المنتج المباشر!",
+        backToStore: "← تصفح باقي منتجات المتجر",
         bagHeading: "حقيبة التسوق الخاصة بك",
         continueShopping: "متابعة التسوق",
         colProduct: "المنتج",
@@ -1152,7 +1246,7 @@ index
         freeShipTitle: "التوصيل المجاني",
         subtotalLabel: "المجموع الفرعي",
         discountLabel: "الخصم",
-        promoTrigger: "🏷️ رمز ترويجي (SAVE10 أو WELCOME)",
+        promoTrigger: "🏷️ رمز ترويجي",
         applyBtn: "تطبيق",
         customerInfoTitle: "معلومات الزبون والتوصيل",
         custName: "الاسم الكامل",
@@ -1162,15 +1256,7 @@ index
         checkoutBtn: "تأكيد الطلب الآن",
         quickOrderTitle: "طلب سريع مباشر (الدفع عند الاستلام)",
         quickOrderBtn: "اطلب هذا المنتج الآن",
-        currencySuffix: "د.ج",
-        adminModalTitle: "لوحة إدارة المتجر والبيكسل الإعلاني",
-        tabPixels: "البيكسل والتتبع (Meta & TikTok)",
-        tabProducts: "إدارة المنتجات والروابط",
-        tabOrders: "الطلبات الواردة",
-        savePixelsBtn: "حفظ إعدادات البيكسل والتوكن",
-        testPixelBtn: "إرسال حدث تجريبي (Test Event)",
-        addProductHeading: "إضافة منتج جديد (بالدينار الجزائري د.ج)",
-        addProductBtn: "+ إضافة المنتج للمتجر"
+        currencySuffix: "د.ج"
       },
       fr: {
         dir: "ltr",
@@ -1182,7 +1268,6 @@ index
         navSale: "Promos",
         searchPlaceholder: "Rechercher...",
         bagBtn: "Panier",
-        adminBtn: "Admin & Pixels",
         promoTag: "⚡ Offre limitée • Jusqu'à -30% • Paiement à la livraison",
         heroTitleHtml: 'Marchez avec <span class="highlight-red">Style</span><br />&amp; Confort',
         heroDesc: "Découvrez notre collection sélectionnée de chaussures et vêtements modernes alliant durabilité, légèreté et élégance au quotidien.",
@@ -1192,11 +1277,7 @@ index
         heroCardSub: "Camel chaud • Semelle confortable longue durée",
         featuredTitle: "Produits en vedette",
         addToBag: "Ajouter au panier",
-        openProductPage: "Page produit",
-        backToStore: "← Retour à la boutique",
-        directLinkLabel: "Lien publicitaire direct (Meta / TikTok) :",
-        copyUrl: "Copier le lien",
-        urlCopied: "Lien du produit copié !",
+        backToStore: "← Voir tous les produits",
         bagHeading: "Votre panier",
         continueShopping: "Continuer vos achats",
         colProduct: "Produit",
@@ -1206,7 +1287,7 @@ index
         freeShipTitle: "Livraison gratuite",
         subtotalLabel: "Sous-total",
         discountLabel: "Remise",
-        promoTrigger: "🏷️ Code promo (SAVE10 ou WELCOME)",
+        promoTrigger: "🏷️ Code promo",
         applyBtn: "Appliquer",
         customerInfoTitle: "Informations de livraison",
         custName: "Nom complet",
@@ -1216,15 +1297,7 @@ index
         checkoutBtn: "Confirmer la commande",
         quickOrderTitle: "Commande rapide (Paiement à la livraison)",
         quickOrderBtn: "Commander maintenant",
-        currencySuffix: "DA",
-        adminModalTitle: "Tableau de bord Admin & Pixels Publicitaires",
-        tabPixels: "Pixels & Tokens (Meta & TikTok)",
-        tabProducts: "Produits & Liens directs",
-        tabOrders: "Commandes reçues",
-        savePixelsBtn: "Enregistrer les Pixels & Tokens",
-        testPixelBtn: "Envoyer un événement test",
-        addProductHeading: "Ajouter un nouveau produit (en Dinar DA)",
-        addProductBtn: "+ Ajouter le produit"
+        currencySuffix: "DA"
       },
       en: {
         dir: "ltr",
@@ -1236,7 +1309,6 @@ index
         navSale: "Sale",
         searchPlaceholder: "Search products...",
         bagBtn: "Bag",
-        adminBtn: "Admin & Pixels",
         promoTag: "⚡ Limited Time Offer • Up to 30% Off • Cash on Delivery",
         heroTitleHtml: 'Step Into <span class="highlight-red">Style</span><br />&amp; Comfort',
         heroDesc: "Discover our curated collection of modern footwear and everyday apparel crafted for durability, lightweight comfort, and refined style.",
@@ -1246,11 +1318,7 @@ index
         heroCardSub: "Warm Camel Suede • All-day cushioned sole",
         featuredTitle: "Featured Products",
         addToBag: "Add to Bag",
-        openProductPage: "Product Page",
-        backToStore: "← Back to Store",
-        directLinkLabel: "Direct Ad URL (Meta / TikTok):",
-        copyUrl: "Copy Link",
-        urlCopied: "Product URL copied!",
+        backToStore: "← Browse All Products",
         bagHeading: "Your Shopping Bag",
         continueShopping: "Continue Shopping",
         colProduct: "Product",
@@ -1260,7 +1328,7 @@ index
         freeShipTitle: "Free Delivery",
         subtotalLabel: "Subtotal",
         discountLabel: "Discount",
-        promoTrigger: "🏷️ Promo code (SAVE10 or WELCOME)",
+        promoTrigger: "🏷️ Promo code",
         applyBtn: "Apply",
         customerInfoTitle: "Customer & Delivery Info",
         custName: "Full Name",
@@ -1270,21 +1338,20 @@ index
         checkoutBtn: "Confirm Order Now",
         quickOrderTitle: "Express Direct Order (Cash on Delivery)",
         quickOrderBtn: "Order This Product Now",
-        currencySuffix: "DZD",
-        adminModalTitle: "Store Admin & Ad Pixels Dashboard",
-        tabPixels: "Pixels & Tokens (Meta & TikTok)",
-        tabProducts: "Products & Direct URLs",
-        tabOrders: "Incoming Orders",
-        savePixelsBtn: "Save Pixel & Token Settings",
-        testPixelBtn: "Fire Test Event",
-        addProductHeading: "Add New Product (in Algerian Dinar DZD)",
-        addProductBtn: "+ Add Product to Store"
+        currencySuffix: "DZD"
       }
     };
 
     let currentLang = localStorage.getItem("store_lang") || "ar";
 
-    // ========= 2. Catalog (Prices in Algerian Dinar DZD) =========
+    // ========= 2. Store Settings & Catalog =========
+    let storeSettings = JSON.parse(localStorage.getItem("store_settings_dzd")) || {
+      brandName: "ShoeCommerce",
+      freeShippingThreshold: 25000,
+      promoCode: "SAVE10",
+      promoPercent: 10
+    };
+
     const defaultCatalog = [
       {
         id: "p1",
@@ -1296,10 +1363,9 @@ index
         },
         category: "Casual",
         badge: "Featured",
-        badgeClass: "tag-featured",
         price: 14500,
         oldPrice: 18000,
-        colors: ["جملي / Camel", "أسود / Noir", "رمادي / Gris"],
+        colors: ["جملي", "أسود", "رمادي"],
         sizes: ["41", "42", "43", "44"],
         media: "👟",
         bg: "#fef3c7"
@@ -1314,10 +1380,9 @@ index
         },
         category: "Men",
         badge: "New",
-        badgeClass: "tag-new",
         price: 8900,
         oldPrice: null,
-        colors: ["خردلي / Moutarde", "كحلي / Marine", "زيتوني / Olive"],
+        colors: ["خردلي", "كحلي", "زيتوني"],
         sizes: ["M", "L", "XL"],
         media: "🧥",
         bg: "#e0f2fe"
@@ -1332,10 +1397,9 @@ index
         },
         category: "Men",
         badge: "Featured",
-        badgeClass: "tag-featured",
         price: 6200,
         oldPrice: null,
-        colors: ["بني / Marron", "أوف وايت / Écru", "فحمي / Anthracite"],
+        colors: ["بني", "أوف وايت", "فحمي"],
         sizes: ["L", "XL"],
         media: "👔",
         bg: "#f3e8ff"
@@ -1350,10 +1414,9 @@ index
         },
         category: "Women",
         badge: "Sale",
-        badgeClass: "tag-sale",
         price: 7800,
         oldPrice: 9500,
-        colors: ["وردي / Rose", "كريمي / Crème", "أزرق فاتح / Bleu"],
+        colors: ["وردي", "كريمي", "أزرق فاتح"],
         sizes: ["S", "M", "L"],
         media: "🧶",
         bg: "#ffe4e6"
@@ -1368,10 +1431,9 @@ index
         },
         category: "Sports",
         badge: "New",
-        badgeClass: "tag-new",
         price: 12500,
         oldPrice: null,
-        colors: ["أسود/أبيض", "أزرق / Bleu"],
+        colors: ["أسود/أبيض", "أزرق"],
         sizes: ["40", "41", "42", "43"],
         media: "🏃",
         bg: "#dcfce7"
@@ -1386,10 +1448,9 @@ index
         },
         category: "Women",
         badge: "Sale",
-        badgeClass: "tag-sale",
         price: 11200,
         oldPrice: 13800,
-        colors: ["عنابي / Bordeaux", "أسود / Noir"],
+        colors: ["عنابي", "أسود"],
         sizes: ["37", "38", "39", "40"],
         media: "🥿",
         bg: "#fef9c3"
@@ -1399,13 +1460,13 @@ index
     let catalog = JSON.parse(localStorage.getItem("store_catalog_dzd")) || defaultCatalog;
 
     let cart = [
-      { uid: "c1", productId: "p2", color: "خردلي / Moutarde", size: "L", price: 8900, qty: 1 },
-      { uid: "c2", productId: "p4", color: "وردي / Rose", size: "M", price: 7800, qty: 1 }
+      { uid: "c1", productId: "p2", color: "خردلي", size: "L", price: 8900, qty: 1 },
+      { uid: "c2", productId: "p4", color: "وردي", size: "M", price: 7800, qty: 1 }
     ];
 
     let orders = JSON.parse(localStorage.getItem("store_orders_dzd")) || [];
 
-    // ========= 3. Pixel & CAPI Tracking Engine (Meta + TikTok) =========
+    // ========= 3. Pixel & CAPI Tracking Engine =========
     let pixelConfig = JSON.parse(localStorage.getItem("store_pixels_config")) || {
       metaPixelId: "",
       metaToken: "",
@@ -1426,7 +1487,6 @@ index
     }
 
     function initBrowserPixels() {
-      // Meta Pixel Loader
       if (pixelConfig.metaPixelId && !window.fbq) {
         !(function(f,b,e,v,n,t,s){
           if(f.fbq)return;n=f.fbq=function(){n.callMethod?
@@ -1439,7 +1499,6 @@ index
         window.fbq('init', pixelConfig.metaPixelId);
       }
 
-      // TikTok Pixel Loader
       if (pixelConfig.tiktokPixelId && !window.ttq) {
         !(function (w, d, t) {
           w.TiktokAnalyticsObject = t;
@@ -1468,15 +1527,11 @@ index
         event_id: "evt_" + Date.now()
       };
 
-      // 1. Meta Browser Pixel + CAPI Payload
       if (pixelConfig.metaPixelId) {
-        if (window.fbq) {
-          window.fbq("track", eventName, payload, { eventID: payload.event_id });
-        }
+        if (window.fbq) window.fbq("track", eventName, payload, { eventID: payload.event_id });
         logPixelEvent("Meta Pixel", eventName, payload);
 
         if (pixelConfig.metaToken) {
-          // Server-side CAPI endpoint format (fires when hosted over HTTPS with valid token)
           const capiUrl = `https://graph.facebook.com/v20.0/${pixelConfig.metaPixelId}/events?access_token=${encodeURIComponent(pixelConfig.metaToken)}`;
           const capiBody = {
             data: [{
@@ -1490,37 +1545,21 @@ index
             ...(pixelConfig.metaTestCode ? { test_event_code: pixelConfig.metaTestCode } : {})
           };
           logPixelEvent("Meta CAPI Token", eventName, { pixel_id: pixelConfig.metaPixelId, event_id: payload.event_id });
-          fetch(capiUrl, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(capiBody)
-          }).catch(() => {});
+          fetch(capiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(capiBody) }).catch(() => {});
         }
       }
 
-      // 2. TikTok Browser Pixel + Events API Payload
       if (pixelConfig.tiktokPixelId) {
-        const ttEventMap = {
-          PageView: "Pageview",
-          ViewContent: "ViewContent",
-          AddToCart: "AddToCart",
-          InitiateCheckout: "InitiateCheckout",
-          Purchase: "CompletePayment"
-        };
+        const ttEventMap = { PageView: "Pageview", ViewContent: "ViewContent", AddToCart: "AddToCart", Purchase: "CompletePayment" };
         const ttName = ttEventMap[eventName] || eventName;
-        if (window.ttq) {
-          window.ttq.track(ttName, payload);
-        }
+        if (window.ttq) window.ttq.track(ttName, payload);
         logPixelEvent("TikTok Pixel", ttName, payload);
 
         if (pixelConfig.tiktokToken) {
           logPixelEvent("TikTok Events Token", ttName, { pixel_code: pixelConfig.tiktokPixelId, event_id: payload.event_id });
           fetch("https://business-api.tiktok.com/open_api/v1.3/event/track/", {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Access-Token": pixelConfig.tiktokToken
-            },
+            headers: { "Content-Type": "application/json", "Access-Token": pixelConfig.tiktokToken },
             body: JSON.stringify({
               event_source: "web",
               event_source_id: pixelConfig.tiktokPixelId,
@@ -1536,20 +1575,25 @@ index
       }
 
       if (!pixelConfig.metaPixelId && !pixelConfig.tiktokPixelId) {
-        logPixelEvent("Local Simulator", eventName, payload);
+        logPixelEvent("Simulator", eventName, payload);
       }
     }
 
-    // ========= 4. Currency & Localization Helpers =========
+    // ========= 4. Helpers & URL Builders =========
     let activeCategory = "All";
     let searchQuery = "";
     let discountRate = 0;
     let appliedCode = "";
-    const FREE_SHIPPING_DZD = 25000;
 
     function formatDZD(amount) {
       const suffix = i18n[currentLang].currencySuffix;
       return `${Number(amount).toLocaleString("fr-DZ")} ${suffix}`;
+    }
+
+    function getBadgeClass(badge) {
+      if (badge === "Sale") return "tag-sale";
+      if (badge === "Featured") return "tag-featured";
+      return "tag-new";
     }
 
     function getProdName(prod) {
@@ -1565,6 +1609,30 @@ index
         return `<img src="${mediaStr}" alt="product" />`;
       }
       return mediaStr || "👟";
+    }
+
+    function buildProductUrl(productId) {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("admin");
+      url.searchParams.set("product", productId);
+      return url.toString();
+    }
+
+    function buildStoreHomeUrl() {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("admin");
+      url.searchParams.delete("product");
+      return url.toString();
+    }
+
+    // Open product in its OWN dedicated Web Tab (target="_blank")
+    function openProductInNewTab(productId) {
+      const targetUrl = buildProductUrl(productId);
+      window.open(targetUrl, "_blank", "noopener");
+    }
+
+    function openStorefrontTab() {
+      window.open(buildStoreHomeUrl(), "_blank", "noopener");
     }
 
     function applyLanguage(lang) {
@@ -1588,76 +1656,41 @@ index
         if (dict[key]) el.setAttribute("placeholder", dict[key]);
       });
 
+      document.getElementById("storeBrandTitle").textContent = storeSettings.brandName;
       document.getElementById("heroTitleHtml").innerHTML = dict.heroTitleHtml;
       renderProducts();
       renderBag();
 
-      const currentUrlProd = new URLSearchParams(window.location.search).get("product");
-      if (currentUrlProd) {
-        renderStandaloneProduct(currentUrlProd);
-      }
+      const pid = new URLSearchParams(window.location.search).get("product");
+      if (pid) renderStandaloneProductView(pid);
     }
 
-    // ========= 5. Dedicated URL Routing for Each Product (?product=ID) =========
-    function buildProductUrl(productId) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("product", productId);
-      return url.toString();
-    }
-
-    function openStandaloneProduct(productId) {
+    // ========= 5. Standalone Product Landing Page (?product=ID) =========
+    function renderStandaloneProductView(productId) {
       const prod = catalog.find((p) => p.id === productId);
       if (!prod) return;
 
-      const newUrl = buildProductUrl(productId);
-      window.history.pushState({ productId }, "", newUrl);
-      renderStandaloneProduct(productId);
-
-      trackMarketingEvent("ViewContent", {
-        value: prod.price,
-        content_ids: [prod.id],
-        content_name: getProdName(prod)
-      });
-    }
-
-    function closeStandaloneProduct() {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("product");
-      window.history.pushState({}, "", url.toString());
-      document.getElementById("standaloneProductView").classList.remove("active");
-      document.getElementById("heroSection").style.display = "block";
-      document.getElementById("catalogContainer").style.display = "block";
-    }
-
-    function renderStandaloneProduct(productId) {
-      const prod = catalog.find((p) => p.id === productId);
-      if (!prod) return;
-
-      const viewBox = document.getElementById("standaloneProductView");
-      viewBox.classList.add("active");
+      document.getElementById("standaloneProductView").classList.add("active");
       document.getElementById("heroSection").style.display = "none";
       document.getElementById("catalogContainer").style.display = "none";
 
-      const shareUrl = buildProductUrl(productId);
-      document.getElementById("productShareUrlInput").value = shareUrl;
       const dict = i18n[currentLang];
-
       document.getElementById("standaloneProductContent").innerHTML = `
         <div class="standalone-grid">
           <div class="standalone-media-box" style="background:${prod.bg};">
-            <span class="tag-chip ${prod.badgeClass}">${prod.badge}</span>
+            <span class="tag-chip ${getBadgeClass(prod.badge)}">${prod.badge}</span>
             ${renderMedia(prod.media)}
           </div>
           <div>
-            <div style="font-size:0.84rem; color:#6b7280; font-weight:700; margin-bottom:6px;">${prod.category} • ID: ${prod.id}</div>
+            <div style="font-size:0.84rem; color:#6b7280; font-weight:700; margin-bottom:6px;">${prod.category}</div>
             <h1 style="font-size:1.85rem; font-weight:800; margin-bottom:10px;">${getProdName(prod)}</h1>
             <div class="price-box" style="margin-bottom:14px;">
-              <span style="font-size:1.5rem; font-weight:800; color:#c92a2a;">${formatDZD(prod.price)}</span>
+              <span style="font-size:1.55rem; font-weight:800; color:#c92a2a;">${formatDZD(prod.price)}</span>
               ${prod.oldPrice ? `<span class="price-old" style="font-size:1rem;">${formatDZD(prod.oldPrice)}</span>` : ""}
             </div>
             <p style="color:#4b5563; margin-bottom:18px;">${getProdDesc(prod)}</p>
 
-            <div class="form-grid-2" style="max-width:360px; margin-bottom:16px;">
+            <div class="form-grid-2" style="max-width:380px; margin-bottom:16px;">
               <select class="field-input" id="solo-color-${prod.id}">
                 ${prod.colors.map((c) => `<option value="${c}">${c}</option>`).join("")}
               </select>
@@ -1670,7 +1703,6 @@ index
               🛍️ ${dict.addToBag} — ${formatDZD(prod.price)}
             </button>
 
-            <!-- Express COD Order Box for Ad Traffic -->
             <div class="quick-order-box">
               <div style="font-weight:800; margin-bottom:10px;">⚡ ${dict.quickOrderTitle}</div>
               <div class="form-grid-2">
@@ -1685,7 +1717,11 @@ index
         </div>
       `;
 
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      trackMarketingEvent("ViewContent", {
+        value: prod.price,
+        content_ids: [prod.id],
+        content_name: getProdName(prod)
+      });
     }
 
     function addFromSolo(productId) {
@@ -1721,7 +1757,6 @@ index
       };
       orders.unshift(newOrder);
       localStorage.setItem("store_orders_dzd", JSON.stringify(orders));
-      renderAdminOrders();
 
       trackMarketingEvent("Purchase", {
         value: prod.price,
@@ -1732,7 +1767,7 @@ index
       fb.innerHTML = `<div class="feedback-msg">✅ تم تسجيل طلبك بنجاح! رقم الطلب: ${newOrder.id}</div>`;
     }
 
-    // ========= 6. Render Catalog & Bag =========
+    // ========= 6. Customer Catalog & Bag =========
     function renderProducts() {
       const grid = document.getElementById("productsGrid");
       const dict = i18n[currentLang];
@@ -1755,13 +1790,13 @@ index
           (item) => `
           <article class="product-card">
             <div>
-              <div class="product-media" style="background:${item.bg};" onclick="openStandaloneProduct('${item.id}')">
-                <span class="tag-chip ${item.badgeClass}">${item.badge}</span>
+              <div class="product-media" style="background:${item.bg};" onclick="openProductInNewTab('${item.id}')">
+                <span class="tag-chip ${getBadgeClass(item.badge)}">${item.badge}</span>
                 <div class="product-swatch-graphic" style="background:#fff;">${renderMedia(item.media)}</div>
               </div>
               <div class="product-body">
                 <div class="product-cat">${item.category}</div>
-                <h3 class="product-name" onclick="openStandaloneProduct('${item.id}')">${getProdName(item)}</h3>
+                <h3 class="product-name" onclick="openProductInNewTab('${item.id}')">${getProdName(item)}</h3>
                 <div class="product-meta-row">
                   <div class="price-box">
                     <span class="price-current">${formatDZD(item.price)}</span>
@@ -1780,7 +1815,6 @@ index
             </div>
             <div class="card-actions-row">
               <button class="add-bag-btn" type="button" onclick="addToBag('${item.id}')">${dict.addToBag}</button>
-              <button class="view-page-btn" type="button" onclick="openStandaloneProduct('${item.id}')" title="${dict.openProductPage}">🔗</button>
             </div>
           </article>
         `
@@ -1839,6 +1873,7 @@ index
       const rawSubtotal = cart.reduce((acc, i) => acc + i.price * i.qty, 0);
       const discountVal = rawSubtotal * discountRate;
       const finalSubtotal = Math.max(0, rawSubtotal - discountVal);
+      const freeLimit = Number(storeSettings.freeShippingThreshold) || 25000;
 
       document.getElementById("headerBagCount").textContent = totalQty;
       document.getElementById("bagTotalQtyText").textContent = totalQty;
@@ -1853,8 +1888,8 @@ index
         discountRow.style.display = "none";
       }
 
-      const remaining = Math.max(0, FREE_SHIPPING_DZD - finalSubtotal);
-      const pct = Math.min(100, (finalSubtotal / FREE_SHIPPING_DZD) * 100);
+      const remaining = Math.max(0, freeLimit - finalSubtotal);
+      const pct = Math.min(100, (finalSubtotal / freeLimit) * 100);
       document.getElementById("shippingProgressBar").style.width = `${pct}%`;
 
       if (currentLang === "ar") {
@@ -1902,22 +1937,31 @@ index
         .join("");
     }
 
-    // ========= 7. Admin Panel Functions =========
+    // ========= 7. Dedicated Admin Workspace (?admin=1) =========
     function renderAdminProducts() {
       const list = document.getElementById("adminProductsList");
+      if (!list) return;
+
       list.innerHTML = catalog
         .map((p) => {
-          const link = buildProductUrl(p.id);
+          const directUrl = buildProductUrl(p.id);
           return `
-            <div class="admin-list-item">
-              <div>
-                <strong>${getProdName(p)}</strong> — <span style="color:#c92a2a; font-weight:700;">${formatDZD(p.price)}</span>
-                <div style="font-size:0.76rem; color:#6b7280; font-family:monospace; direction:ltr;">${link}</div>
+            <div class="admin-prod-row">
+              <div style="display:flex; align-items:center; gap:12px;">
+                <div style="width:48px; height:48px; border-radius:10px; background:${p.bg}; display:flex; align-items:center; justify-content:center; font-size:1.5rem; overflow:hidden;">
+                  ${renderMedia(p.media)}
+                </div>
+                <div>
+                  <div style="font-weight:800; font-size:0.96rem;">${p.name.ar} <span style="color:#6b7280; font-weight:500;">(${p.category})</span></div>
+                  <div style="font-size:0.84rem; color:#c92a2a; font-weight:700;">${Number(p.price).toLocaleString("fr-DZ")} د.ج</div>
+                  <div style="font-size:0.74rem; color:#64748b; font-family:monospace; direction:ltr;">${directUrl}</div>
+                </div>
               </div>
-              <div style="display:flex; gap:6px;">
-                <button class="icon-btn" type="button" onclick="copyText('${link}')">🔗 نسخ الرابط</button>
-                <button class="icon-btn" type="button" onclick="document.getElementById('adminModalBackdrop').classList.remove('open'); openStandaloneProduct('${p.id}')">👁️ فتح</button>
-                <button class="icon-btn" style="color:#dc2626;" type="button" onclick="deleteProduct('${p.id}')">🗑️</button>
+              <div class="admin-action-btns">
+                <button class="btn-ico-sm btn-ico-edit" type="button" onclick="startEditProduct('${p.id}')">✏️ تعديل</button>
+                <button class="btn-ico-sm" type="button" onclick="copyAdUrl('${directUrl}')">🔗 نسخ رابط الإعلان</button>
+                <button class="btn-ico-sm btn-ico-open" type="button" onclick="openProductInNewTab('${p.id}')">↗️ فتح في تبويب مستقل</button>
+                <button class="btn-ico-sm btn-ico-del" type="button" onclick="deleteProduct('${p.id}')">🗑️ حذف</button>
               </div>
             </div>
           `;
@@ -1925,49 +1969,98 @@ index
         .join("");
     }
 
+    function startEditProduct(productId) {
+      const p = catalog.find((item) => item.id === productId);
+      if (!p) return;
+
+      document.getElementById("editProductIdHidden").value = p.id;
+      document.getElementById("productFormTitle").textContent = `✏️ تعديل المنتج: ${p.name.ar}`;
+      document.getElementById("prodNameArInput").value = p.name.ar || "";
+      document.getElementById("prodNameFrInput").value = p.name.fr || "";
+      document.getElementById("prodNameEnInput").value = p.name.en || "";
+      document.getElementById("prodCatInput").value = p.category || "Men";
+      document.getElementById("prodPriceInput").value = p.price || "";
+      document.getElementById("prodOldPriceInput").value = p.oldPrice || "";
+      document.getElementById("prodColorsInput").value = (p.colors || []).join(", ");
+      document.getElementById("prodSizesInput").value = (p.sizes || []).join(", ");
+      document.getElementById("prodMediaInput").value = p.media || "";
+      document.getElementById("prodBadgeInput").value = p.badge || "New";
+      document.getElementById("prodDescArInput").value = (p.desc && p.desc.ar) || "";
+
+      document.getElementById("saveProductBtn").textContent = "✅ حفظ التعديلات";
+      document.getElementById("cancelEditProductBtn").style.display = "inline-flex";
+      document.getElementById("paneProducts").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function resetProductForm() {
+      document.getElementById("editProductIdHidden").value = "";
+      document.getElementById("productFormTitle").textContent = "➕ إضافة منتج جديد (بالدينار الجزائري د.ج)";
+      document.getElementById("prodNameArInput").value = "";
+      document.getElementById("prodNameFrInput").value = "";
+      document.getElementById("prodNameEnInput").value = "";
+      document.getElementById("prodPriceInput").value = "";
+      document.getElementById("prodOldPriceInput").value = "";
+      document.getElementById("prodColorsInput").value = "";
+      document.getElementById("prodSizesInput").value = "";
+      document.getElementById("prodMediaInput").value = "";
+      document.getElementById("prodDescArInput").value = "";
+      document.getElementById("saveProductBtn").textContent = "💾 حفظ المنتج في المتجر";
+      document.getElementById("cancelEditProductBtn").style.display = "none";
+    }
+
     function deleteProduct(id) {
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
       catalog = catalog.filter((p) => p.id !== id);
       localStorage.setItem("store_catalog_dzd", JSON.stringify(catalog));
-      renderProducts();
       renderAdminProducts();
     }
 
+    function copyAdUrl(url) {
+      navigator.clipboard.writeText(url).catch(() => {});
+      alert("تم نسخ رابط الإعلان المستقل للمنتج:\n" + url);
+    }
+
     function renderAdminOrders() {
-      document.getElementById("ordersCountBadge").textContent = orders.length;
+      const badge = document.getElementById("adminOrdersBadge");
+      if (badge) badge.textContent = orders.length;
       const list = document.getElementById("adminOrdersList");
+      if (!list) return;
+
       if (!orders.length) {
-        list.innerHTML = `<p style="color:#6b7280;">لا توجد طلبات مسجلة بعد.</p>`;
+        list.innerHTML = `<p style="color:#6b7280;">لا توجد طلبات واردة حالياً.</p>`;
         return;
       }
+
       list.innerHTML = orders
         .map(
           (o) => `
-          <div class="admin-list-item">
+          <div class="admin-prod-row">
             <div>
-              <strong>${o.id}</strong> • ${o.customer} (${o.phone}) — <span>${o.wilaya}</span>
-              <div style="font-size:0.82rem; color:#374151;">${o.items}</div>
-              <div style="font-size:0.74rem; color:#6b7280;">${o.date}</div>
+              <strong>${o.id}</strong> • ${o.customer} — <span dir="ltr">${o.phone}</span> (${o.wilaya})
+              <div style="font-size:0.84rem; color:#334155; margin-top:2px;">${o.items}</div>
+              <div style="font-size:0.75rem; color:#64748b;">${o.date}</div>
             </div>
-            <div style="font-weight:800; color:#22a06b;">${formatDZD(o.total)}</div>
+            <div style="font-weight:800; color:#22a06b; font-size:1rem;">${Number(o.total).toLocaleString("fr-DZ")} د.ج</div>
           </div>
         `
         )
         .join("");
     }
 
-    function copyText(text) {
-      navigator.clipboard.writeText(text).catch(() => {});
-      alert(i18n[currentLang].urlCopied);
+    function clearAllOrders() {
+      if (!confirm("مسح سجل الطلبات؟")) return;
+      orders = [];
+      localStorage.setItem("store_orders_dzd", JSON.stringify(orders));
+      renderAdminOrders();
     }
 
-    // ========= 8. Event Listeners =========
+    // ========= 8. Bind Events =========
     document.querySelectorAll(".lang-btn").forEach((btn) => {
       btn.addEventListener("click", () => applyLanguage(btn.getAttribute("data-lang")));
     });
 
     document.querySelectorAll(".nav-btn[data-category]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        closeStandaloneProduct();
         document.querySelectorAll(".nav-btn[data-category]").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         activeCategory = btn.getAttribute("data-category");
@@ -1976,12 +2069,12 @@ index
       });
     });
 
-    document.getElementById("homeLogoBtn").addEventListener("click", closeStandaloneProduct);
-    document.getElementById("backToStoreBtn").addEventListener("click", closeStandaloneProduct);
+    document.getElementById("homeLogoBtn").addEventListener("click", () => {
+      window.location.href = buildStoreHomeUrl();
+    });
 
-    document.getElementById("copyProductUrlBtn").addEventListener("click", () => {
-      const val = document.getElementById("productShareUrlInput").value;
-      copyText(val);
+    document.getElementById("backToStoreBtn").addEventListener("click", () => {
+      window.location.href = buildStoreHomeUrl();
     });
 
     document.getElementById("resetFilterBtn").addEventListener("click", () => {
@@ -2012,8 +2105,12 @@ index
     });
 
     document.getElementById("continueShoppingBtn").addEventListener("click", () => {
-      closeStandaloneProduct();
-      document.getElementById("productsSection").scrollIntoView({ behavior: "smooth" });
+      const catBox = document.getElementById("catalogContainer");
+      if (catBox.style.display === "none") {
+        window.location.href = buildStoreHomeUrl();
+      } else {
+        document.getElementById("productsSection").scrollIntoView({ behavior: "smooth" });
+      }
     });
 
     document.querySelectorAll(".accordion-trigger").forEach((tr) => {
@@ -2025,14 +2122,17 @@ index
     document.getElementById("applyPromoBtn").addEventListener("click", () => {
       const code = document.getElementById("promoInput").value.trim().toUpperCase();
       const msg = document.getElementById("statusMessageBox");
-      if (code === "SAVE10" || code === "WELCOME") {
-        discountRate = 0.10;
+      const validCode = (storeSettings.promoCode || "SAVE10").toUpperCase();
+      const pct = Number(storeSettings.promoPercent) || 10;
+
+      if (code === validCode || code === "WELCOME") {
+        discountRate = pct / 100;
         appliedCode = code;
-        msg.innerHTML = `<div class="feedback-msg">✅ ${code} (-10%)</div>`;
+        msg.innerHTML = `<div class="feedback-msg">✅ ${code} (-${pct}%)</div>`;
       } else {
         discountRate = 0;
         appliedCode = "";
-        msg.innerHTML = `<div class="error-msg">Invalid code (SAVE10 / WELCOME)</div>`;
+        msg.innerHTML = `<div class="error-msg">Invalid code (${validCode})</div>`;
       }
       renderBag();
     });
@@ -2071,7 +2171,6 @@ index
       };
       orders.unshift(newOrder);
       localStorage.setItem("store_orders_dzd", JSON.stringify(orders));
-      renderAdminOrders();
 
       trackMarketingEvent("Purchase", {
         value: finalTotal,
@@ -2082,31 +2181,83 @@ index
       msg.innerHTML = `<div class="feedback-msg">✅ تم تأكيد طلبك بنجاح! رقم الطلب: ${newOrder.id}</div>`;
     });
 
-    // Admin Modal Controls
-    document.getElementById("openAdminBtn").addEventListener("click", () => {
-      document.getElementById("metaPixelIdInput").value = pixelConfig.metaPixelId;
-      document.getElementById("metaTokenInput").value = pixelConfig.metaToken;
-      document.getElementById("metaTestCodeInput").value = pixelConfig.metaTestCode;
-      document.getElementById("tiktokPixelIdInput").value = pixelConfig.tiktokPixelId;
-      document.getElementById("tiktokTokenInput").value = pixelConfig.tiktokToken;
-      renderAdminProducts();
-      renderAdminOrders();
-      document.getElementById("adminModalBackdrop").classList.add("open");
-    });
-
-    document.getElementById("closeAdminBtn").addEventListener("click", () => {
-      document.getElementById("adminModalBackdrop").classList.remove("open");
-    });
-
-    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".admin-tab-btn").forEach((b) => b.classList.remove("active"));
+    // Admin Icon Tabs
+    document.querySelectorAll(".admin-icon-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".admin-icon-card").forEach((c) => c.classList.remove("active"));
         document.querySelectorAll(".admin-pane").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(btn.getAttribute("data-admin-tab")).classList.add("active");
+        card.classList.add("active");
+        document.getElementById(card.getAttribute("data-admin-pane")).classList.add("active");
       });
     });
 
+    // Save / Update Product in Admin
+    document.getElementById("saveProductBtn").addEventListener("click", () => {
+      const editId = document.getElementById("editProductIdHidden").value.trim();
+      const ar = document.getElementById("prodNameArInput").value.trim();
+      const fr = document.getElementById("prodNameFrInput").value.trim() || ar;
+      const en = document.getElementById("prodNameEnInput").value.trim() || ar;
+      const category = document.getElementById("prodCatInput").value;
+      const price = parseFloat(document.getElementById("prodPriceInput").value);
+      const oldPriceRaw = parseFloat(document.getElementById("prodOldPriceInput").value);
+      const oldPrice = !isNaN(oldPriceRaw) && oldPriceRaw > 0 ? oldPriceRaw : null;
+      const colorsRaw = document.getElementById("prodColorsInput").value.trim();
+      const sizesRaw = document.getElementById("prodSizesInput").value.trim();
+      const media = document.getElementById("prodMediaInput").value.trim() || "👟";
+      const badge = document.getElementById("prodBadgeInput").value;
+      const descAr = document.getElementById("prodDescArInput").value.trim() || ar;
+      const fb = document.getElementById("productFormFeedback");
+
+      if (!ar || isNaN(price) || price <= 0) {
+        fb.innerHTML = `<div class="error-msg">يرجى إدخال اسم المنتج بالعربية والسعر بالدينار.</div>`;
+        return;
+      }
+
+      const colors = colorsRaw ? colorsRaw.split(",").map((s) => s.trim()).filter(Boolean) : ["أسود", "أبيض"];
+      const sizes = sizesRaw ? sizesRaw.split(",").map((s) => s.trim()).filter(Boolean) : ["40", "41", "42", "43", "L", "XL"];
+
+      if (editId) {
+        const idx = catalog.findIndex((p) => p.id === editId);
+        if (idx !== -1) {
+          catalog[idx] = {
+            ...catalog[idx],
+            name: { ar, fr, en },
+            desc: { ar: descAr, fr: descAr, en: descAr },
+            category,
+            badge,
+            price,
+            oldPrice,
+            colors,
+            sizes,
+            media
+          };
+        }
+        fb.innerHTML = `<div class="feedback-msg">✅ تم تحديث بيانات المنتج بنجاح!</div>`;
+      } else {
+        catalog.unshift({
+          id: "p" + Date.now(),
+          name: { ar, fr, en },
+          desc: { ar: descAr, fr: descAr, en: descAr },
+          category,
+          badge,
+          price,
+          oldPrice,
+          colors,
+          sizes,
+          media,
+          bg: "#e0f2fe"
+        });
+        fb.innerHTML = `<div class="feedback-msg">✅ تمت إضافة المنتج الجديد بنجاح!</div>`;
+      }
+
+      localStorage.setItem("store_catalog_dzd", JSON.stringify(catalog));
+      resetProductForm();
+      renderAdminProducts();
+    });
+
+    document.getElementById("cancelEditProductBtn").addEventListener("click", resetProductForm);
+
+    // Save Pixels in Admin
     document.getElementById("savePixelsBtn").addEventListener("click", () => {
       pixelConfig = {
         metaPixelId: document.getElementById("metaPixelIdInput").value.trim(),
@@ -2121,60 +2272,53 @@ index
     });
 
     document.getElementById("testPixelFireBtn").addEventListener("click", () => {
-      trackMarketingEvent("Purchase", { value: 9500, content_ids: ["test_item"], content_name: "Test DZD Event" });
+      trackMarketingEvent("Purchase", { value: 9500, content_ids: ["test_dzd"], content_name: "Test Event" });
     });
 
-    document.getElementById("addNewProductBtn").addEventListener("click", () => {
-      const ar = document.getElementById("newProdNameAr").value.trim();
-      const fr = document.getElementById("newProdNameFr").value.trim() || ar;
-      const en = document.getElementById("newProdNameEn").value.trim() || ar;
-      const price = parseFloat(document.getElementById("newProdPrice").value);
-      const cat = document.getElementById("newProdCat").value;
-      const media = document.getElementById("newProdImg").value.trim() || "👟";
+    // Save Store Settings in Admin
+    document.getElementById("saveStoreSettingsBtn").addEventListener("click", () => {
+      storeSettings = {
+        brandName: document.getElementById("settingBrandNameInput").value.trim() || "ShoeCommerce",
+        freeShippingThreshold: parseFloat(document.getElementById("settingFreeShipInput").value) || 25000,
+        promoCode: document.getElementById("settingPromoCodeInput").value.trim().toUpperCase() || "SAVE10",
+        promoPercent: parseFloat(document.getElementById("settingPromoPctInput").value) || 10
+      };
+      localStorage.setItem("store_settings_dzd", JSON.stringify(storeSettings));
+      document.getElementById("settingsSaveFeedback").innerHTML = `<div class="feedback-msg">✅ تم حفظ إعدادات المتجر بنجاح!</div>`;
+    });
 
-      if (!ar || isNaN(price) || price <= 0) {
-        alert("يرجى إدخال اسم المنتج والسعر بالدينار.");
-        return;
-      }
+    // ========= 9. Route Boot (Customer Store vs Dedicated Admin Tab) =========
+    const urlParams = new URLSearchParams(window.location.search);
+    const isAdminMode = urlParams.get("admin") === "1";
+    const productParam = urlParams.get("product");
 
-      const newId = "p" + Date.now();
-      catalog.unshift({
-        id: newId,
-        name: { ar, fr, en },
-        desc: { ar, fr, en },
-        category: cat,
-        badge: "New",
-        badgeClass: "tag-new",
-        price,
-        oldPrice: null,
-        colors: ["أسود / Noir", "أبيض / Blanc"],
-        sizes: ["40", "41", "42", "43", "L", "XL"],
-        media,
-        bg: "#e0f2fe"
-      });
-      localStorage.setItem("store_catalog_dzd", JSON.stringify(catalog));
-      renderProducts();
+    if (isAdminMode) {
+      // Dedicated Admin Web Tab
+      document.getElementById("customerStoreView").style.display = "none";
+      document.getElementById("adminWorkspaceView").classList.add("active");
+
+      document.getElementById("metaPixelIdInput").value = pixelConfig.metaPixelId;
+      document.getElementById("metaTokenInput").value = pixelConfig.metaToken;
+      document.getElementById("metaTestCodeInput").value = pixelConfig.metaTestCode;
+      document.getElementById("tiktokPixelIdInput").value = pixelConfig.tiktokPixelId;
+      document.getElementById("tiktokTokenInput").value = pixelConfig.tiktokToken;
+
+      document.getElementById("settingBrandNameInput").value = storeSettings.brandName;
+      document.getElementById("settingFreeShipInput").value = storeSettings.freeShippingThreshold;
+      document.getElementById("settingPromoCodeInput").value = storeSettings.promoCode;
+      document.getElementById("settingPromoPctInput").value = storeSettings.promoPercent;
+
       renderAdminProducts();
-      document.getElementById("newProdNameAr").value = "";
-      document.getElementById("newProdNameFr").value = "";
-      document.getElementById("newProdNameEn").value = "";
-      document.getElementById("newProdPrice").value = "";
-    });
+      renderAdminOrders();
+    } else {
+      // Clean Customer Storefront
+      initBrowserPixels();
+      applyLanguage(currentLang);
+      trackMarketingEvent("PageView", { value: 0 });
 
-    window.addEventListener("popstate", () => {
-      const pid = new URLSearchParams(window.location.search).get("product");
-      if (pid) renderStandaloneProduct(pid);
-      else closeStandaloneProduct();
-    });
-
-    // ========= 9. Boot =========
-    initBrowserPixels();
-    applyLanguage(currentLang);
-    trackMarketingEvent("PageView", { value: 0 });
-
-    const initialProductParam = new URLSearchParams(window.location.search).get("product");
-    if (initialProductParam) {
-      renderStandaloneProduct(initialProductParam);
+      if (productParam) {
+        renderStandaloneProductView(productParam);
+      }
     }
   </script>
 </body>
