@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title id="page-title">متجر الجزائر العصري | توصيل 69 ولاية</title>
   <meta name="description" id="meta-desc" content="متجر إلكتروني جزائري متكامل مع توصيل إلى 69 ولاية للمنزل والمكتب ولوحة إدارة متكاملة." />
+  <meta property="og:title" id="og-title" content="متجر الجزائر العصري | توصيل 69 ولاية" />
+  <meta property="og:description" id="og-desc" content="اطلب منتجاتك بسهولة مع توصيل إلى 69 ولاية للمنزل أو المكتب والدفع عند الاستلام." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" id="og-url" content="" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
@@ -22,32 +26,67 @@
       --success: #10b981;
       --danger: #ef4444;
       --warning: #f59e0b;
+      --bg-image: none;
+      --bg-overlay: rgba(7, 11, 20, 0.84);
     }
 
     * { box-sizing: border-box; }
     body {
       margin: 0;
       font-family: 'Cairo', sans-serif;
-      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.18), transparent 45%),
-                  radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.12), transparent 45%),
-                  var(--bg);
+      background-color: var(--bg);
       color: var(--text);
       min-height: 100vh;
       line-height: 1.6;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.22), transparent 45%),
+                  radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.14), transparent 45%),
+                  var(--bg-overlay);
+      pointer-events: none;
     }
 
     .container { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+
+    /* Top Promo Bar */
+    .promo-bar {
+      background: linear-gradient(90deg, rgba(29, 78, 216, 0.35), rgba(2, 132, 199, 0.35));
+      border-bottom: 1px solid var(--border);
+      padding: 7px 14px;
+      text-align: center;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #e0f2fe;
+    }
 
     /* Header */
     header {
       position: sticky; top: 0; z-index: 40;
       backdrop-filter: blur(14px);
-      background: rgba(7, 11, 20, 0.85);
+      background: rgba(7, 11, 20, 0.88);
       border-bottom: 1px solid var(--border);
     }
     .nav-row {
       display: flex; align-items: center; justify-content: space-between;
-      gap: 12px; padding: 14px 0; flex-wrap: wrap;
+      gap: 12px; padding: 13px 0; flex-wrap: wrap;
     }
     .brand {
       display: flex; align-items: center; gap: 10px;
@@ -76,8 +115,14 @@
     .btn-danger { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #fca5a5; }
     .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
 
+    @keyframes pulseCTA {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
+    }
+    .btn-pulse { animation: pulseCTA 2.2s infinite; }
+
     /* Hero */
-    .hero { padding: 36px 0 24px; }
+    .hero { padding: 34px 0 22px; }
     .hero-box {
       background: linear-gradient(135deg, rgba(20, 32, 56, 0.92), rgba(14, 22, 38, 0.96));
       border: 1px solid var(--border); border-radius: 20px; padding: 28px;
@@ -190,6 +235,7 @@
     footer {
       margin-top: 48px; padding: 24px 0 16px; border-top: 1px solid var(--border);
       text-align: center; color: var(--muted); font-size: 0.88rem; position: relative;
+      background: rgba(7, 11, 20, 0.72);
     }
     .secret-admin-dot {
       display: inline-block; margin-top: 10px; font-size: 18px; line-height: 1;
@@ -205,6 +251,8 @@
   </style>
 </head>
 <body>
+  <div class="promo-bar" id="promo-bar-text">عروض حصرية وتوصيل سريع إلى 69 ولاية مع الدفع عند الاستلام</div>
+
   <header>
     <div class="container nav-row">
       <a href="#" class="brand" id="brand-link">
@@ -284,7 +332,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = 'dz_store_v1_state';
+    const STORAGE_KEY = 'dz_store_v2_state';
 
     const DEFAULT_WILAYAS = [
       { code: '01', name: 'أدرار', home: 1200, desk: 750, communes: ['أدرار', 'رقان', 'تيميمون', 'أولف'] },
@@ -361,9 +409,15 @@
     const DEFAULT_STATE = {
       settings: {
         storeName: 'متجر الجزائر العصري',
+        promoText: 'عروض حصرية وتوصيل سريع إلى 69 ولاية مع الدفع عند الاستلام',
+        heroTitle: 'اطلب منتجاتك بسهولة مع توصيل للمنزل أو المكتب',
+        heroSubtitle: 'اختر ولايتك وبلديتك، واحصل على تأكيد فوري لطلبك مع دعم كامل للروابط المباشرة وحملات الإعلانات.',
         phone: '0550 00 00 00',
         pin: '1234',
         storeUrl: '',
+        bgImage: '',
+        bgOpacity: 84,
+        accentPreset: 'blue-cyan',
         fbPixel: '',
         ttPixel: ''
       },
@@ -406,7 +460,7 @@
         return {
           settings: { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) },
           products: Array.isArray(parsed.products) && parsed.products.length ? parsed.products : structuredClone(DEFAULT_STATE.products),
-          wilayas: Array.isArray(parsed.wilayas) && parsed.wilayas.length ? parsed.wilayas : structuredClone(DEFAULT_STATE.wilayas),
+          wilayas: Array.isArray(parsed.wilayas) && parsed.wilayas.length ? parsed.wilayas : structuredClone(DEFAULT_WILAYAS),
           orders: Array.isArray(parsed.orders) ? parsed.orders : []
         };
       } catch (e) {
@@ -417,6 +471,7 @@
     let state = loadState();
     let activeAdminTab = 'orders';
     let isAdminUnlocked = false;
+    let lastTrackedViewId = '';
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -451,22 +506,127 @@
       } catch (e) {}
     }
 
+    /* Pixels & Ad Tracking */
+    function initAdPixels() {
+      const fbId = (state.settings.fbPixel || '').trim();
+      if (fbId && !document.getElementById('fb-pixel-script')) {
+        const s = document.createElement('script');
+        s.id = 'fb-pixel-script';
+        s.innerHTML = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init', '${escapeJs(fbId)}');
+        fbq('track', 'PageView');`;
+        document.head.appendChild(s);
+      }
+
+      const ttId = (state.settings.ttPixel || '').trim();
+      if (ttId && !document.getElementById('tt-pixel-script')) {
+        const s = document.createElement('script');
+        s.id = 'tt-pixel-script';
+        s.innerHTML = `!function (w, d, t) {w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"],ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
+        ttq.load('${escapeJs(ttId)}');
+        ttq.page();
+        }(window, document, 'ttq');`;
+        document.head.appendChild(s);
+      }
+    }
+
+    function trackViewContent(product) {
+      if (!product || lastTrackedViewId === product.id) return;
+      lastTrackedViewId = product.id;
+      try {
+        if (typeof window.fbq === 'function' && state.settings.fbPixel) {
+          window.fbq('track', 'ViewContent', {
+            content_name: product.name,
+            content_ids: [product.id],
+            content_type: 'product',
+            value: Number(product.price || 0),
+            currency: 'DZD'
+          });
+        }
+        if (window.ttq && typeof window.ttq.track === 'function' && state.settings.ttPixel) {
+          window.ttq.track('ViewContent', {
+            content_id: product.id,
+            content_name: product.name,
+            value: Number(product.price || 0),
+            currency: 'DZD'
+          });
+        }
+      } catch (e) {}
+    }
+
+    function trackPurchase(order) {
+      try {
+        if (typeof window.fbq === 'function' && state.settings.fbPixel) {
+          window.fbq('track', 'Purchase', {
+            content_name: order.productName,
+            value: Number(order.total || 0),
+            currency: 'DZD',
+            num_items: Number(order.qty || 1)
+          });
+        }
+        if (window.ttq && typeof window.ttq.track === 'function' && state.settings.ttPixel) {
+          window.ttq.track('CompletePayment', {
+            content_name: order.productName,
+            value: Number(order.total || 0),
+            currency: 'DZD',
+            quantity: Number(order.qty || 1)
+          });
+        }
+      } catch (e) {}
+    }
+
+    function escapeJs(str) {
+      return String(str || '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
     function getCanonicalBaseUrl() {
       const custom = (state.settings.storeUrl || '').trim();
       if (custom) return custom.replace(/\/+$/, '');
       return window.location.href.split('#')[0].split('?')[0];
     }
 
-    function getProductUrl(product) {
+    function getProductUrl(product, utmSource = '', utmCampaign = '') {
       const base = getCanonicalBaseUrl();
-      return `${base}#product/${encodeURIComponent(product.slug || product.id)}`;
+      const query = new URLSearchParams();
+      if (utmSource) query.set('utm_source', utmSource);
+      if (utmCampaign) query.set('utm_campaign', utmCampaign);
+      const qStr = query.toString() ? `?${query.toString()}` : '';
+      return `${base}/${qStr}#product/${encodeURIComponent(product.slug || product.id)}`.replace(/([^:]\/)\/+/g, '$1');
     }
 
     function applyMetaAndBranding() {
-      document.getElementById('store-name-display').textContent = state.settings.storeName || 'متجر الجزائر العصري';
-      document.getElementById('store-phone-display').textContent = state.settings.phone ? `📞 ${state.settings.phone}` : '';
-      document.getElementById('footer-text').textContent = `جميع الحقوق محفوظة © ${state.settings.storeName || 'متجر الجزائر العصري'}`;
-      document.getElementById('page-title').textContent = `${state.settings.storeName} | توصيل 69 ولاية`;
+      const s = state.settings;
+      document.getElementById('store-name-display').textContent = s.storeName || 'متجر الجزائر العصري';
+      document.getElementById('store-phone-display').textContent = s.phone ? `📞 ${s.phone}` : '';
+      document.getElementById('promo-bar-text').textContent = s.promoText || 'عروض حصرية وتوصيل سريع إلى 69 ولاية مع الدفع عند الاستلام';
+      document.getElementById('hero-title').textContent = s.heroTitle || 'اطلب منتجاتك بسهولة مع توصيل للمنزل أو المكتب';
+      document.getElementById('hero-subtitle').textContent = s.heroSubtitle || '';
+      document.getElementById('footer-text').textContent = `جميع الحقوق محفوظة © ${s.storeName || 'متجر الجزائر العصري'}`;
+      document.getElementById('page-title').textContent = `${s.storeName || 'متجر الجزائر العصري'} | توصيل 69 ولاية`;
+      document.getElementById('og-title').setAttribute('content', document.getElementById('page-title').textContent);
+      document.getElementById('og-url').setAttribute('content', getCanonicalBaseUrl());
+
+      const root = document.documentElement;
+      const bgUrl = (s.bgImage || '').trim();
+      root.style.setProperty('--bg-image', bgUrl ? `url("${bgUrl.replace(/"/g, '%22')}")` : 'none');
+      const alpha = Math.min(96, Math.max(25, Number(s.bgOpacity ?? 84))) / 100;
+      root.style.setProperty('--bg-overlay', `rgba(7, 11, 20, ${alpha})`);
+
+      if (s.accentPreset === 'royal-indigo') {
+        root.style.setProperty('--primary', '#1d4ed8');
+        root.style.setProperty('--primary-hover', '#1e40af');
+        root.style.setProperty('--accent', '#60a5fa');
+      } else {
+        root.style.setProperty('--primary', '#2563eb');
+        root.style.setProperty('--primary-hover', '#1d4ed8');
+        root.style.setProperty('--accent', '#38bdf8');
+      }
+
+      initAdPixels();
     }
 
     function formatDZD(n) {
@@ -478,7 +638,7 @@
       const params = new URLSearchParams(window.location.search || '');
       let slug = '';
       if (hash.startsWith('#product/')) {
-        slug = decodeURIComponent(hash.replace('#product/', '')).trim();
+        slug = decodeURIComponent(hash.replace('#product/', '')).split('?')[0].trim();
       } else if (params.get('product')) {
         slug = params.get('product').trim();
       }
@@ -542,6 +702,7 @@
     }
 
     function renderSingleProductView(product) {
+      trackViewContent(product);
       const wrap = document.getElementById('single-product-view');
       const images = (product.images && product.images.length) ? product.images : ['https://via.placeholder.com/600x600?text=Product'];
       const prodUrl = getProductUrl(product);
@@ -624,7 +785,7 @@
               </div>
 
               <div class="form-full">
-                <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">تأكيد الطلب الآن (الدفع عند الاستلام)</button>
+                <button type="submit" class="btn btn-primary btn-pulse" style="width:100%; justify-content:center; padding:12px;">تأكيد الطلب الآن (الدفع عند الاستلام)</button>
               </div>
             </form>
           </div>
@@ -708,6 +869,7 @@
       state.orders.unshift(order);
       saveState();
       playOrderSound();
+      trackPurchase(order);
 
       document.getElementById('single-product-view').style.display = 'none';
       const ty = document.getElementById('thank-you-view');
@@ -723,6 +885,7 @@
     }
 
     function goHome() {
+      lastTrackedViewId = '';
       window.location.hash = '';
       document.getElementById('single-product-view').style.display = 'none';
       document.getElementById('thank-you-view').style.display = 'none';
@@ -777,7 +940,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
             <div>
               <h2 style="margin:0;">لوحة الإدارة</h2>
-              <span class="muted" style="font-size:0.85rem;">إدارة الطلبيات، المنتجات، أسعار 69 ولاية، والنسخ الاحتياطي</span>
+              <span class="muted" style="font-size:0.85rem;">الطلبيات، المنتجات، التصميم والخلفية، أسعار 69 ولاية، والبيكسل والإعلانات</span>
             </div>
             <div style="display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-sm" onclick="exportBackup()">تصدير نسخة احتياطية</button>
@@ -797,8 +960,9 @@
           <div class="tabs">
             <button class="btn btn-sm tab-btn ${activeAdminTab === 'orders' ? 'active' : ''}" onclick="setAdminTab('orders')">الطلبيات (${totalOrders})</button>
             <button class="btn btn-sm tab-btn ${activeAdminTab === 'products' ? 'active' : ''}" onclick="setAdminTab('products')">المنتجات (${state.products.length})</button>
+            <button class="btn btn-sm tab-btn ${activeAdminTab === 'design' ? 'active' : ''}" onclick="setAdminTab('design')">التصميم والخلفية</button>
             <button class="btn btn-sm tab-btn ${activeAdminTab === 'shipping' ? 'active' : ''}" onclick="setAdminTab('shipping')">أسعار التوصيل (69 ولاية)</button>
-            <button class="btn btn-sm tab-btn ${activeAdminTab === 'settings' ? 'active' : ''}" onclick="setAdminTab('settings')">الإعدادات والروابط</button>
+            <button class="btn btn-sm tab-btn ${activeAdminTab === 'settings' ? 'active' : ''}" onclick="setAdminTab('settings')">الإعدادات والبيكسل</button>
           </div>
 
           <div id="admin-tab-content"></div>
@@ -879,6 +1043,12 @@
             <div class="form-full"><button type="submit" class="btn btn-primary">حفظ المنتج</button></div>
           </form>
 
+          <div class="form-grid" style="margin-bottom:16px; background:var(--bg-elev); padding:14px; border-radius:14px;">
+            <div class="form-full"><strong>توليد رابط إعلان مخصص مع UTM</strong></div>
+            <div><label>المصدر (utm_source)</label><input type="text" id="utm-source" value="facebook" placeholder="facebook / tiktok" /></div>
+            <div><label>اسم الحملة (utm_campaign)</label><input type="text" id="utm-campaign" value="dz-promo" placeholder="campaign_name" /></div>
+          </div>
+
           <div class="table-wrap">
             <table>
               <thead>
@@ -886,12 +1056,15 @@
               </thead>
               <tbody>
                 ${state.products.map((p, i) => {
-                  const url = getProductUrl(p);
+                  const baseUrl = getProductUrl(p);
                   return `
                     <tr>
                       <td><strong>${escapeHtml(p.name)}</strong></td>
                       <td>${formatDZD(p.price)}</td>
-                      <td><button class="btn btn-sm" onclick="copyText('${escapeHtml(url)}', 'تم نسخ رابط الإعلان')">نسخ الرابط</button></td>
+                      <td style="white-space:nowrap;">
+                        <button class="btn btn-sm" onclick="copyText('${escapeHtml(baseUrl)}', 'تم نسخ رابط الإعلان')">رابط مباشر</button>
+                        <button class="btn btn-sm btn-primary" onclick="copyUtmProductUrl(${i})">رابط UTM</button>
+                      </td>
                       <td><button class="btn btn-sm btn-danger" onclick="deleteProduct(${i})">حذف</button></td>
                     </tr>
                   `;
@@ -899,6 +1072,38 @@
               </tbody>
             </table>
           </div>
+        `;
+      } else if (activeAdminTab === 'design') {
+        container.innerHTML = `
+          <form onsubmit="saveDesignSettings(event)" class="form-grid" style="max-width:740px;">
+            <div class="form-full"><label>رابط الصورة الخلفية للمتجر (اتركه فارغاً للخلفية الداكنة الافتراضية)</label>
+              <input type="url" id="ds-bg-img" value="${escapeHtml(state.settings.bgImage || '')}" placeholder="https://images.unsplash.com/..." />
+            </div>
+            <div>
+              <label>درجة تعتيم الخلفية (25% إلى 96%)</label>
+              <input type="number" id="ds-bg-opacity" min="25" max="96" value="${Number(state.settings.bgOpacity ?? 84)}" />
+            </div>
+            <div>
+              <label>تدرج اللون الأزرق</label>
+              <select id="ds-accent">
+                <option value="blue-cyan" ${state.settings.accentPreset !== 'royal-indigo' ? 'selected' : ''}>أزرق ملكي + سماوي</option>
+                <option value="royal-indigo" ${state.settings.accentPreset === 'royal-indigo' ? 'selected' : ''}>أزرق داكن + أزرق فاتح</option>
+              </select>
+            </div>
+            <div class="form-full"><label>نص الشريط العلوي</label>
+              <input type="text" id="ds-promo" value="${escapeHtml(state.settings.promoText || '')}" />
+            </div>
+            <div class="form-full"><label>العنوان الرئيسي في الواجهة</label>
+              <input type="text" id="ds-hero-title" value="${escapeHtml(state.settings.heroTitle || '')}" />
+            </div>
+            <div class="form-full"><label>الوصف الرئيسي في الواجهة</label>
+              <textarea id="ds-hero-sub" rows="2">${escapeHtml(state.settings.heroSubtitle || '')}</textarea>
+            </div>
+            <div class="form-full" style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="submit" class="btn btn-primary">حفظ التصميم والخلفية</button>
+              <button type="button" class="btn" onclick="resetBackgroundImage()">إزالة الصورة الخلفية</button>
+            </div>
+          </form>
         `;
       } else if (activeAdminTab === 'shipping') {
         container.innerHTML = `
@@ -930,13 +1135,40 @@
             <div><label>اسم المتجر</label><input type="text" id="st-name" value="${escapeHtml(state.settings.storeName)}" /></div>
             <div><label>رقم الهاتف</label><input type="text" id="st-phone" value="${escapeHtml(state.settings.phone)}" /></div>
             <div><label>الرمز السري (PIN)</label><input type="text" id="st-pin" value="${escapeHtml(state.settings.pin)}" /></div>
-            <div><label>رابط المتجر الرسمي (اختياري)</label><input type="url" id="st-url" value="${escapeHtml(state.settings.storeUrl)}" placeholder="https://example.com/store.html" /></div>
-            <div><label>Facebook Pixel ID</label><input type="text" id="st-fb" value="${escapeHtml(state.settings.fbPixel)}" /></div>
-            <div><label>TikTok Pixel ID</label><input type="text" id="st-tt" value="${escapeHtml(state.settings.ttPixel)}" /></div>
-            <div class="form-full"><button type="submit" class="btn btn-primary">حفظ الإعدادات</button></div>
+            <div><label>رابط المتجر الرسمي (للإعلانات)</label><input type="url" id="st-url" value="${escapeHtml(state.settings.storeUrl)}" placeholder="https://username.github.io/repo/" /></div>
+            <div><label>Facebook Pixel ID</label><input type="text" id="st-fb" value="${escapeHtml(state.settings.fbPixel)}" placeholder="123456789012345" /></div>
+            <div><label>TikTok Pixel ID</label><input type="text" id="st-tt" value="${escapeHtml(state.settings.ttPixel)}" placeholder="CXXXXXXXXXXXXXXX" /></div>
+            <div class="form-full"><button type="submit" class="btn btn-primary">حفظ الإعدادات وتفعيل البيكسل</button></div>
           </form>
         `;
       }
+    }
+
+    function copyUtmProductUrl(index) {
+      const p = state.products[index];
+      if (!p) return;
+      const src = (document.getElementById('utm-source')?.value || 'facebook').trim();
+      const camp = (document.getElementById('utm-campaign')?.value || 'dz-ad').trim();
+      copyText(getProductUrl(p, src, camp), `تم نسخ رابط الحملة (${src})`);
+    }
+
+    function saveDesignSettings(e) {
+      e.preventDefault();
+      state.settings.bgImage = document.getElementById('ds-bg-img').value.trim();
+      state.settings.bgOpacity = Math.min(96, Math.max(25, Number(document.getElementById('ds-bg-opacity').value || 84)));
+      state.settings.accentPreset = document.getElementById('ds-accent').value;
+      state.settings.promoText = document.getElementById('ds-promo').value.trim();
+      state.settings.heroTitle = document.getElementById('ds-hero-title').value.trim();
+      state.settings.heroSubtitle = document.getElementById('ds-hero-sub').value.trim();
+      saveState();
+      showToast('تم حفظ التصميم والصورة الخلفية');
+    }
+
+    function resetBackgroundImage() {
+      state.settings.bgImage = '';
+      saveState();
+      renderAdmin();
+      showToast('تمت إزالة الصورة الخلفية');
     }
 
     function updateOrderStatus(index, status) {
@@ -1008,7 +1240,7 @@
       state.settings.ttPixel = document.getElementById('st-tt').value.trim();
       saveState();
       renderProductsGrid();
-      showToast('تم حفظ الإعدادات');
+      showToast('تم حفظ الإعدادات وتحديث البيكسل');
     }
 
     function exportBackup() {
